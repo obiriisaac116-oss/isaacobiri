@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin — Portfolio</title>
+  <style>
+    :root {
+      --accent: #6d28d9; --accent-2: #0891b2;
+      --ink: #0f172a; --muted: #64748b;
+      --bg: #f6f7fb; --card: #fff; --border: #e2e8f0;
+      --danger: #dc2626; --ok: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+    a { color: var(--accent); }
+
+    /* login */
+    .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 34px; width: 100%; max-width: 390px; box-shadow: 0 10px 40px rgba(15,23,42,.1); }
+    .login-box h1 { font-size: 20px; margin-bottom: 4px; }
+    .login-box .hint { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .login-box input { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border); font-size: 15px; margin-bottom: 12px; }
+    .login-box .msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
+    .login-box .msg.err { color: var(--danger); }
+
+    /* app */
+    .topbar { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; gap: 10px; flex-wrap: wrap; }
+    .topbar strong { font-size: 16px; }
+    .topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 9px 16px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 700; font-size: 13.5px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; text-decoration: none; }
+    .btn.ghost { background: #fff; color: var(--accent); border: 1px solid var(--border); }
+    .btn.danger { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
+    .btn.small { padding: 5px 10px; font-size: 12.5px; }
+
+    .layout { display: grid; grid-template-columns: 215px 1fr; min-height: calc(100vh - 60px); }
+    .side { border-right: 1px solid var(--border); padding: 14px; background: #fff; }
+    .side button { display: block; width: 100%; text-align: left; padding: 9px 12px; margin-bottom: 3px; border: 0; background: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .side button:hover { background: #f1f5f9; }
+    .side button.on { background: var(--accent); color: #fff; }
+
+    .content { padding: 24px 28px; max-width: 880px; }
+    h2.page { font-size: 21px; margin-bottom: 4px; }
+    p.pagehint { color: var(--muted); font-size: 13.5px; margin-bottom: 20px; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+    .card h3 { font-size: 15px; margin-bottom: 12px; color: var(--accent); }
+    .card p { font-size: 14px; color: #334155; }
+
+    label.f { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin: 12px 0 4px; }
+    input[type=text], input[type=email], input[type=password], input[type=number], textarea, select {
+      width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); font-size: 14px; font-family: inherit; background: #fbfcfe;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .imgrow { display: grid; grid-template-columns: 1fr 1fr 56px; gap: 8px; align-items: center; }
+    .imgrow .preview { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: #f1f5f9; }
+
+    .list-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fbfcfe; }
+    .list-item .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .list-item .head span { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff; font-size: 14px; padding: 12px 18px; border-radius: 10px; opacity: 0; transform: translateY(8px); transition: .25s; pointer-events: none; z-index: 99; }
+    .toast.show { opacity: 1; transform: none; }
+
+    .savebar { position: sticky; bottom: 0; background: rgba(246,247,251,.94); backdrop-filter: blur(8px); padding: 12px 0 20px; border-top: 1px solid var(--border); margin-top: 10px; display: flex; gap: 12px; align-items: center; }
+
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+      .side button { width: auto; white-space: nowrap; }
+      .grid2 { grid-template-columns: 1fr; }
+      .content { padding: 18px 14px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-screen" id="loginScreen" style="display:none">
+    <div class="login-box">
+      <h1>Portfolio Admin</h1>
+      <p class="hint">Enter the admin password to manage the site content.<br>Default: <code>admin123</code> — change it after first login.</p>
+      <input type="password" id="pwInput" placeholder="Password" autocomplete="current-password">
+      <button class="btn" style="width:100%" onclick="tryLogin()">Sign in</button>
+      <div class="msg" id="loginMsg"></div>
+      <p class="hint" style="margin-top:14px"><a href="index.html">← Back to site</a></p>
+    </div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="topbar">
+      <strong>⚙️ Portfolio Admin</strong>
+      <div class="actions">
+        <a class="btn ghost" href="index.html" target="_blank">View site</a>
+        <button class="btn" onclick="saveAll()">Save changes</button>
+        <button class="btn ghost" onclick="logout()">Log out</button>
+      </div>
+    </div>
+    <div class="layout">
+      <nav class="side" id="sideNav"></nav>
+      <div class="content">
+        <div id="pageHost"></div>
+        <div class="savebar">
+          <button class="btn" onclick="saveAll()">Save changes</button>
+          <span style="font-size:13px;color:var(--muted)">Saved content lives in this browser (localStorage). Use Data &amp; security → Export to back it up or move it.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="site-data.js"></script>
+  <script>
+    /* ================= auth (client-side only — not real security) ================= */
+    const PW_KEY = "portfolio-admin-pw";
+    async function sha(s) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    async function tryLogin() {
+      if (!localStorage.getItem(PW_KEY)) localStorage.setItem(PW_KEY, await sha("admin123"));
+      if (await sha(pwInput.value) === localStorage.getItem(PW_KEY)) {
+        sessionStorage.setItem("portfolio-admin-auth", "1");
+        openApp();
+      } else {
+        loginMsg.textContent = "Wrong password.";
+        loginMsg.className = "msg err";
+      }
+    }
+    function logout() { sessionStorage.removeItem("portfolio-admin-auth"); location.reload(); }
+
+    /* ================= state ================= */
+    window.state = loadSiteData();
+    let currentTab = "profile";
+    const $id = i => document.getElementById(i);
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    function toast(msg) {
+      const t = $id("toast"); t.textContent = msg; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2400);
+    }
+    function saveAll() { saveSiteData(window.state); toast("Saved. Reload the public site to see changes."); }
+
+    function getP(path) { return path.split(".").reduce((o, k) => o?.[isNaN(+k) ? k : +k], window.state); }
+    function setP(path, v) {
+      const ks = path.split("."), last = ks.pop();
+      ks.reduce((o, k) => o?.[isNaN(+k) ? k : +k], window.state)[last] = v;
+    }
+
+    /* ================= field builders (path-bound) ================= */
+    const fText = (label, path, ph = "") => `
+      <label class="f">${esc(label)}</label>
+      <input type="text" value="${esc(getP(path))}" placeholder="${esc(ph)}" data-bind-path="${esc(path)}">`;
+
+    const fTA = (label, path) => `
+      <label class="f">${esc(label)}</label>
+      <textarea data-ta-path="${esc(path)}">${esc(getP(path))}</textarea>`;
+
+    const fImg = (label, path) => {
+      const cur = getP(path);
+      return `
+      <label class="f">${esc(label)}</label>
+      <div class="imgrow">
+        <select data-imgsel-path="${esc(path)}">
+          ${IMAGE_LIBRARY.map(x => `<option value="${esc(x)}" ${x === cur ? "selected" : ""}>${esc(x.split("/").pop())}</option>`).join("")}
+          <option value="__custom" ${cur && !IMAGE_LIBRARY.includes(cur) ? "selected" : ""}>Custom path…</option>
+        </select>
+        <input type="text" value="${esc(cur)}" data-bind-path="${esc(path)}" placeholder="images/my-photo.jpg">
+        <img class="preview" src="${esc(cur)}" onerror="this.style.opacity=.2">
+      </div>`;
+    };
+
+    const itemHead = (label, i, path) => {
+      const tab = path.split(".")[0]; // "about.education" -> tab "about", "skills" -> "skills"
+      return `
+      <div class="head"><span>${esc(label)} ${i + 1}</span>
+        <button class="btn danger small" onclick="window.state.${path}.splice(${i},1); go('${tab}')">Remove</button>
+      </div>`;
+    };
+
+    const addBtn = (fn, label) =>
+      `<button class="btn ghost" onclick="${fn}">+ ${esc(label)}</button>`;
+
+    /* ================= editors ================= */
+    const ED = {
+      profile: () => `
+        <div class="card">
+          <h3>Identity &amp; headline</h3>
+          ${fText("Full name", "profile.name")}
+          ${fText("Job title / headline", "profile.jobTitle", "e.g. Aspiring Software Developer")}
+          ${fText("Availability line", "profile.availability", "e.g. Open to internships & junior roles")}
+          ${fText("Student ID", "profile.studentId")}
+          ${fText("Email", "profile.email")}
+          ${fText("Phone", "profile.phone")}
+          ${fText("Location", "profile.location")}
+          ${fText("LinkedIn profile URL", "profile.linkedinUrl", "https://www.linkedin.com/in/your-name")}
+          ${fImg("Headshot (hero banner)", "profile.photo")}
+          ${fImg("Logo", "profile.logo")}
+          ${fTA("Professional summary", "profile.intro")}
+        </div>
+        <div class="card">
+          <h3>Key strengths (shown on the home banner &amp; CV)</h3>
+          ${window.state.strengths.map((s, i) => `
+            <div class="list-item">
+              <div class="head"><span>Strength ${i + 1}</span>
+                <button class="btn danger small" onclick="window.state.strengths.splice(${i},1); go('profile')">Remove</button>
+              </div>
+              <input type="text" value="${esc(s)}" data-bind-path="strengths.${i}">
+            </div>`).join("")}
+          ${addBtn("window.state.strengths.push('New strength'); go('profile')", "Add strength")}
+        </div>
+        <div class="card">
+          <h3>Hero slider images</h3>
+          <div id="heroList"></div>
+          ${addBtn("window.state.profile.heroSlides.push('images/photo1.jpg'); go('profile')", "Add slide")}
+        </div>`,
+
+      about: () => `
+        <div class="card"><h3>About photo</h3>${fImg("Photo", "about.photo")}</div>
+        <div class="card"><h3>Education</h3>
+          ${window.state.about.education.map((e, i) => `
+            <div class="list-item">${itemHead("Entry", i, "about.education")}
+              <div class="grid2">
+                ${fText("Level", `about.education.${i}.level`)}
+                ${fText("School", `about.education.${i}.school`)}
+              </div>
+              ${fText("Year", `about.education.${i}.year`)}
+            </div>`).join("")}
+          ${addBtn("window.state.about.education.push({level:'',school:'',year:''}); go('about')", "Add")}
+        </div>
+        <div class="card"><h3>Working experience</h3>
+          ${window.state.about.experience.map((e, i) => `
+            <div class="list-item">${itemHead("Entry", i, "about.experience")}
+              <div class="grid2">
+                ${fText("Role", `about.experience.${i}.role`)}
+                ${fText("Period", `about.experience.${i}.period`)}
+              </div>
+              ${fTA("Detail", `about.experience.${i}.detail`)}
+            </div>`).join("")}
+          ${addBtn("window.state.about.experience.push({role:'',period:'',detail:''}); go('about')", "Add")}
+        </div>
+        <div class="card"><h3>Seminars &amp; conferences</h3>
+          ${window.state.about.seminars.map((s, i) => `
+            <div class="list-item">${itemHead("Entry", i, "about.seminars")}
+              <div class="grid2">
+                ${fText("Title", `about.seminars.${i}.title`)}
+                ${fText("Place", `about.seminars.${i}.place`)}
+              </div>
+              <div class="grid2">
+                ${fText("Duration", `about.seminars.${i}.duration`)}
+                ${fText("Year", `about.seminars.${i}.year`)}
+              </div>
+            </div>`).join("")}
+          ${addBtn("window.state.about.seminars.push({title:'',place:'',duration:'',year:''}); go('about')", "Add")}
+        </div>
+        <div class="card"><h3>Leadership positions</h3>
+          ${window.state.about.leadership.map((l, i) => `
+            <div class="list-item">${itemHead("Entry", i, "about.leadership")}
+              <div class="grid2">
+                ${fText("Role", `about.leadership.${i}.role`)}
+                ${fText("Period", `about.leadership.${i}.period`)}
+              </div>
+            </div>`).join("")}
+          ${addBtn("window.state.about.leadership.push({role:'',period:''}); go('about')", "Add")}
+        </div>
+        <div class="card"><h3>Texts</h3>
+          ${fTA("Community / voluntary service", "about.community")}
+          ${fTA("Hobbies", "about.hobbies")}
+          ${fTA("Aspiration", "about.aspiration")}
+        </div>`,
+
+      skills: () =>
+        window.state.skills.map((s, i) => `
+          <div class="list-item">${itemHead("Skill", i, "skills")}
+            <div class="grid2">
+              ${fText("Name", `skills.${i}.name`)}
+              ${fText("Level % (0–100)", `skills.${i}.level`)}
+            </div>
+          </div>`).join("")
+        + addBtn("window.state.skills.push({name:'',level:50}); go('skills')", "Add skill"),
+
+      projects: () =>
+        window.state.projects.map((p, i) => `
+          <div class="list-item">${itemHead("Project", i, "projects")}
+            ${fText("Title", `projects.${i}.title`)}
+            ${fImg("Image", `projects.${i}.image`)}
+            ${fTA("Short description (card)", `projects.${i}.description`)}
+            <div class="grid2">
+              ${fText("GitHub repo URL", `projects.${i}.link`, "https://github.com/you/repo")}
+              ${fText("Live demo URL", `projects.${i}.demo`, "https://you.github.io/repo")}
+            </div>
+            <h3 style="margin:16px 0 4px">Case study</h3>
+            ${fTA("The problem", `projects.${i}.caseStudy.problem`)}
+            ${fTA("My approach", `projects.${i}.caseStudy.approach`)}
+            ${fText("Technologies (comma-separated)", `projects.${i}.caseStudy.tech`, "HTML, CSS, JavaScript")}
+            ${fTA("What I learned", `projects.${i}.caseStudy.learnings`)}
+          </div>`).join("")
+        + addBtn("window.state.projects.push({title:'',image:'images/photo1.jpg',description:'',link:'',demo:'',caseStudy:{problem:'',approach:'',tech:'',learnings:''}}); go('projects')", "Add project"),
+
+      courses: () => `
+        <div class="card"><h3>Courses (one per line)</h3>
+          <textarea style="min-height:190px" data-courses>${esc(window.state.courses.join("\n"))}</textarea>
+        </div>
+        <div class="card"><h3>Calendar entries</h3>
+          ${window.state.calendar.map((c, i) => `
+            <div class="list-item">${itemHead("Entry", i, "calendar")}
+              <div class="grid2">
+                ${fText("Date", `calendar.${i}.date`)}
+                ${fText("Activity", `calendar.${i}.activity`)}
+              </div>
+            </div>`).join("")}
+          ${addBtn("window.state.calendar.push({date:'',activity:''}); go('courses')", "Add entry")}
+        </div>`,
+
+      testimonials: () =>
+        window.state.testimonials.map((t, i) => `
+          <div class="list-item">${itemHead("Testimonial", i, "testimonials")}
+            ${fText("Name", `testimonials.${i}.name`)}
+            ${fImg("Photo", `testimonials.${i}.photo`)}
+            ${fTA("Quote", `testimonials.${i}.text`)}
+          </div>`).join("")
+        + addBtn("window.state.testimonials.push({name:'',photo:'images/photo1.jpg',text:''}); go('testimonials')", "Add testimonial"),
+
+      references: () =>
+        window.state.references.map((r, i) => `
+          <div class="list-item">${itemHead("Reference", i, "references")}
+            ${fText("Name", `references.${i}.name`)}
+            <div class="grid2">
+              ${fText("Role", `references.${i}.role`)}
+              ${fText("Phone", `references.${i}.phone`)}
+            </div>
+            ${fText("Email", `references.${i}.email`)}
+            ${fImg("Photo", `references.${i}.photo`)}
+          </div>`).join("")
+        + addBtn("window.state.references.push({name:'',role:'',phone:'',email:'',photo:'images/photo1.jpg'}); go('references')", "Add reference"),
+
+      gallery: () =>
+        window.state.gallery.map((grp, i) => `
+          <div class="list-item">
+            <div class="head"><span>Gallery group ${i + 1}</span>
+              <button class="btn danger small" onclick="window.state.gallery.splice(${i},1); go('gallery')">Remove group</button>
+            </div>
+            ${fText("Caption", `gallery.${i}.caption`)}
+            <label class="f">Images</label>
+            ${grp.images.map((im, j) => `
+              <div class="imgrow" style="margin-bottom:8px">
+                <select data-gsel="${i},${j}">
+                  ${IMAGE_LIBRARY.map(x => `<option value="${esc(x)}" ${x === im ? "selected" : ""}>${esc(x.split("/").pop())}</option>`).join("")}
+                </select>
+                <input type="text" value="${esc(im)}" data-gtxt="${i},${j}">
+                <img class="preview" src="${esc(im)}" onerror="this.style.opacity=.2">
+              </div>`).join("")}
+            <button class="btn ghost small" onclick="window.state.gallery[${i}].images.push('images/photo1.jpg'); go('gallery')">+ Add image</button>
+          </div>`).join("")
+        + addBtn("window.state.gallery.push({caption:'New group',images:['images/photo1.jpg']}); go('gallery')", "Add gallery group"),
+
+      documents: () => `
+        <div class="card"><h3>Documents</h3>
+          ${window.state.documents.map((d, i) => `
+            <div class="list-item">${itemHead("Document", i, "documents")}
+              ${fText("Title", `documents.${i}.title`)}
+              ${fText("File path", `documents.${i}.file`, "documents/file.pdf")}
+            </div>`).join("")}
+          ${addBtn("window.state.documents.push({title:'',file:'documents/'}); go('documents')", "Add document")}
+        </div>
+        <div class="card"><h3>Social links</h3>
+          ${fText("GitHub URL", "socials.github")}
+          ${fText("LinkedIn URL", "socials.linkedin")}
+          ${fText("X / Twitter URL", "socials.x")}
+        </div>`,
+
+      data: () => `
+        <div class="card">
+          <h3>Publish content to site files</h3>
+          <p>Admin edits live only in this browser. To make them permanent in the site's files (and safe for hosting), download a new <code>site-data.js</code> with all your edits baked in, then replace the existing <code>site-data.js</code> in the project folder.</p>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" onclick="publishSiteData()">Download site-data.js</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Export / import content</h3>
+          <p>Export the full content as JSON for backup, or to commit it into <code>site-data.js</code>. Import a previously exported file to restore content in another browser.</p>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn" onclick="exportJSON()">Export JSON</button>
+            <label class="btn ghost" style="cursor:pointer">Import JSON<input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)"></label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Visit analytics (GoatCounter)</h3>
+          <p>Create a free counter at <a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a> (no cookies, GDPR-friendly), then paste just your site code below — e.g. if your script URL is <code>https://isaac.goatcounter.com/count</code>, enter <code>isaac</code>. Works only once the site is hosted publicly.</p>
+          ${fText("GoatCounter site code", "meta.analytics", "e.g. isaac")}
+        </div>
+        <div class="card">
+          <h3>Reset</h3>
+          <p>Discard all admin edits and go back to the content shipped in <code>site-data.js</code>.</p>
+          <button class="btn danger" style="margin-top:12px" onclick="if(confirm('Discard all admin edits and restore defaults?')){localStorage.removeItem('portfolio-content');location.reload()}">Reset to defaults</button>
+        </div>
+        <div class="card">
+          <h3>Change admin password</h3>
+          <label class="f">Current password</label><input type="password" id="pwCur">
+          <label class="f">New password</label><input type="password" id="pwNew">
+          <label class="f">Repeat new password</label><input type="password" id="pwNew2">
+          <button class="btn" style="margin-top:14px" onclick="changePw()">Update password</button>
+          <div id="pwMsg" style="font-size:13px;margin-top:8px"></div>
+        </div>
+        <div class="card">
+          <h3>⚠️ Security note</h3>
+          <p>This admin page uses a client-side password only. It hides the editing UI and stores content in this browser's localStorage — the files themselves are not encrypted, so this is <strong>not real security</strong>. It's fine for managing content on your own machine. If you host the site publicly and need genuine access control, you need a backend (login API + database) or a hosted CMS.</p>
+        </div>`
+    };
+
+    /* ================= render & wire ================= */
+    const TABS = [
+      ["profile", "Profile & hero"], ["about", "About me"], ["skills", "Skills"],
+      ["projects", "Projects"], ["courses", "Courses & calendar"], ["testimonials", "Testimonials"],
+      ["references", "References"], ["gallery", "Gallery"], ["documents", "Documents & socials"],
+      ["data", "Data & security"]
+    ];
+
+    function renderSide() {
+      $id("sideNav").innerHTML = TABS.map(([id, label]) =>
+        `<button class="${id === currentTab ? "on" : ""}" onclick="go('${id}')">${esc(label)}</button>`).join("");
+    }
+
+    window.go = function (tab) {
+      currentTab = tab;
+      renderSide();
+      $id("pageHost").innerHTML =
+        `<h2 class="page">${esc(TABS.find(t => t[0] === tab)[1])}</h2>` + ED[tab]();
+      wire();
+    };
+
+    function wire() {
+      /* text inputs */
+      $id("pageHost").querySelectorAll("[data-bind-path]").forEach(el => {
+        const path = el.dataset.bindPath;
+        el.addEventListener("input", () => setP(path, el.value));
+      });
+      /* textareas */
+      $id("pageHost").querySelectorAll("[data-ta-path]").forEach(el => {
+        const path = el.dataset.taPath;
+        el.addEventListener("input", () => setP(path, el.value));
+      });
+      /* image rows (select + free-text) */
+      $id("pageHost").querySelectorAll("[data-imgsel-path]").forEach(sel => {
+        const path = sel.dataset.imgselPath;
+        const txt = sel.parentElement.querySelector("input");
+        const img = sel.parentElement.querySelector("img");
+        sel.addEventListener("change", () => {
+          if (sel.value !== "__custom") {
+            txt.value = sel.value; setP(path, sel.value); img.src = sel.value;
+          } else txt.focus();
+        });
+        txt.addEventListener("input", () => { setP(path, txt.value); img.src = txt.value; });
+      });
+      /* gallery image rows */
+      $id("pageHost").querySelectorAll("[data-gsel]").forEach(sel => {
+        const [i, j] = sel.dataset.gsel.split(",").map(Number);
+        const txt = sel.parentElement.querySelector("input");
+        const img = sel.parentElement.querySelector("img");
+        sel.addEventListener("change", () => { txt.value = sel.value; window.state.gallery[i].images[j] = sel.value; img.src = sel.value; });
+        txt.addEventListener("input", () => { window.state.gallery[i].images[j] = txt.value; img.src = txt.value; });
+      });
+      /* hero slides */
+      renderHeroList();
+      /* courses textarea */
+      const ta = $id("pageHost").querySelector("[data-courses]");
+      if (ta) ta.addEventListener("input", () => {
+        window.state.courses = ta.value.split("\n").map(s => s.trim()).filter(Boolean);
+      });
+    }
+
+    function renderHeroList() {
+      const host = $id("heroList");
+      if (!host) return;
+      const slides = window.state.profile.heroSlides;
+      host.innerHTML = slides.map((src, i) => `
+        <div class="imgrow" style="margin-bottom:8px">
+          <select>
+            ${IMAGE_LIBRARY.map(x => `<option value="${esc(x)}" ${x === src ? "selected" : ""}>${esc(x.split("/").pop())}</option>`).join("")}
+            <option value="__custom" ${src && !IMAGE_LIBRARY.includes(src) ? "selected" : ""}>Custom path…</option>
+          </select>
+          <input type="text" value="${esc(src)}" data-hero="${i}">
+          <img class="preview" src="${esc(src)}" onerror="this.style.opacity=.2">
+          <button class="btn danger small" style="grid-column:1/-1;justify-self:end" onclick="window.state.profile.heroSlides.splice(${i},1); go('profile')">Remove slide</button>
+        </div>`).join("");
+      host.querySelectorAll(".imgrow").forEach((row, i) => {
+        const sel = row.querySelector("select");
+        const txt = row.querySelector("input");
+        const img = row.querySelector("img");
+        sel.addEventListener("change", () => { if (sel.value !== "__custom") { txt.value = sel.value; window.state.profile.heroSlides[i] = sel.value; img.src = sel.value; } });
+        txt.addEventListener("input", () => { window.state.profile.heroSlides[i] = txt.value; img.src = txt.value; });
+      });
+    }
+
+    /* ================= data tab actions ================= */
+    function stripVersion(o) { const c = JSON.parse(JSON.stringify(o)); delete c.__version; return c; }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(window.state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "portfolio-content.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function publishSiteData() {
+      const keep = {
+        IMAGE_LIBRARY, DEFAULT_DATA,
+        deepMerge: typeof deepMerge === "function" ? deepMerge : null
+      };
+      // Build a fresh site-data.js with the current state as DEFAULT_DATA
+      const lib = localStorage.getItem("admin-image-library") || "";
+      const content =
+`/* =====================================================
+   SITE DATA — generated by the portfolio admin panel.
+   Replace the existing site-data.js with this file.
+   ${new Date().toLocaleString()}
+   ===================================================== */
+
+const IMAGE_LIBRARY = ${JSON.stringify(IMAGE_LIBRARY)};
+
+const CONTENT_VERSION = "${Date.now()}";
+
+const DEFAULT_DATA = ${JSON.stringify(stripVersion(window.state), null, 2)};
+
+/* ------- shared helpers (used by both pages) ------- */
+
+function deepMerge(base, override) {
+  if (Array.isArray(base)) return Array.isArray(override) ? override : base;
+  if (typeof base !== "object" || base === null) return override !== undefined ? override : base;
+  const out = { ...base };
+  if (override && typeof override === "object") {
+    for (const k of Object.keys(override)) {
+      out[k] = deepMerge(base[k], override[k]);
+    }
+  }
+  return out;
+}
+
+function loadSiteData() {
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem("portfolio-content") || "null"); } catch (e) { o = null; }
+  if (o && o.__version === CONTENT_VERSION) return deepMerge(DEFAULT_DATA, o);
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveSiteData(data) {
+  localStorage.setItem("portfolio-content", JSON.stringify({ ...data, __version: CONTENT_VERSION }));
+}
+`;
+      const blob = new Blob([content], { type: "text/javascript" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "site-data.js";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast("Downloaded. Replace site-data.js in the project folder with this file.");
+    }
+    function importJSON(input) {
+      const f = input.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          localStorage.setItem("portfolio-content", r.result);
+          window.state = loadSiteData();
+          go(currentTab);
+          toast("Content imported.");
+        } catch (e) { toast("Could not read that file."); }
+      };
+      r.readAsText(f);
+    }
+    async function changePw() {
+      const msg = $id("pwMsg");
+      const cur = $id("pwCur").value, nw = $id("pwNew").value, nw2 = $id("pwNew2").value;
+      if (await sha(cur) !== localStorage.getItem(PW_KEY)) { msg.style.color = "var(--danger)"; msg.textContent = "Current password is wrong."; return; }
+      if (nw.length < 4) { msg.style.color = "var(--danger)"; msg.textContent = "New password must be at least 4 characters."; return; }
+      if (nw !== nw2) { msg.style.color = "var(--danger)"; msg.textContent = "New passwords do not match."; return; }
+      localStorage.setItem(PW_KEY, await sha(nw));
+      msg.style.color = "var(--ok)"; msg.textContent = "Password updated.";
+    }
+
+    /* ================= boot ================= */
+    function openApp() {
+      $id("loginScreen").style.display = "none";
+      $id("app").style.display = "block";
+      go(currentTab);
+    }
+    window.openApp = openApp;
+
+    (async function boot() {
+      if (!localStorage.getItem(PW_KEY)) localStorage.setItem(PW_KEY, await sha("admin123"));
+      if (sessionStorage.getItem("portfolio-admin-auth") === "1") openApp();
+      else $id("loginScreen").style.display = "flex";
+      $id("pwInput").addEventListener("keydown", e => { if (e.key === "Enter") tryLogin(); });
+    })();
+  </script>
+</body>
+
+</html>

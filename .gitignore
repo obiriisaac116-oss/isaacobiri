@@ -1,0 +1,7 @@
+# Personal documents — do NOT publish to a public repo.
+# Re-enable manually only if you accept them being publicly visible.
+documents/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
