@@ -245,7 +245,36 @@
     .socials img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
     .footer-note { font-size: 13px; color: var(--muted); margin-top: 10px; }
 
-    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+    /* ---- PWA install banner ---- */
+    .install-banner {
+      display: none; position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+      z-index: 60; background: var(--ink); color: #fff;
+      border-radius: 16px; padding: 14px 20px; box-shadow: 0 8px 32px rgba(15,23,42,.28);
+      flex-direction: row; align-items: center; gap: 14px;
+      max-width: calc(100vw - 32px); width: 420px;
+      animation: slideUp .3s ease;
+    }
+    .install-banner.show { display: flex; }
+    @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    .install-banner .ib-icon { font-size: 28px; flex: none; }
+    .install-banner .ib-text { flex: 1; }
+    .install-banner .ib-text strong { display: block; font-size: 14px; }
+    .install-banner .ib-text span { font-size: 12.5px; color: #94a3b8; }
+    .install-banner .ib-btns { display: flex; gap: 8px; flex: none; }
+    .install-banner .ib-install {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff; border: 0; border-radius: 8px; padding: 8px 14px;
+      font: 700 13px inherit; cursor: pointer; white-space: nowrap;
+    }
+    .install-banner .ib-dismiss {
+      background: transparent; color: #94a3b8; border: 1px solid #334155;
+      border-radius: 8px; padding: 8px 10px; font: 600 13px inherit; cursor: pointer;
+    }
+    @media (max-width: 480px) {
+      .install-banner { flex-direction: column; align-items: flex-start; bottom: 80px; }
+      .install-banner .ib-btns { width: 100%; }
+      .install-banner .ib-install, .install-banner .ib-dismiss { flex: 1; text-align: center; }
+    }
     .reveal.in { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
 
@@ -256,6 +285,14 @@
       box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .25s;
     }
     .to-top.show { opacity: 1; pointer-events: auto; }
+
+    .pwa-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(8px);
+      background: var(--ink); color: #fff; font-size: 14px; padding: 12px 20px;
+      border-radius: 10px; opacity: 0; transition: .25s; pointer-events: none; z-index: 99;
+      white-space: nowrap; max-width: calc(100vw - 32px); text-align: center;
+    }
+    .pwa-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 940px) {
       .menu-toggle { display: inline-flex; }
@@ -480,6 +517,21 @@
   </div>
 
   <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+
+  <!-- PWA install banner -->
+  <div class="install-banner" id="installBanner" role="complementary" aria-label="Install app">
+    <div class="ib-icon">📲</div>
+    <div class="ib-text">
+      <strong>Add to your phone</strong>
+      <span>Install for quick access &amp; offline editing</span>
+    </div>
+    <div class="ib-btns">
+      <button class="ib-install" id="installBtn">Install</button>
+      <button class="ib-dismiss" id="dismissBtn" aria-label="Dismiss">✕</button>
+    </div>
+  </div>
+
+  <div class="pwa-toast" id="toast" role="status" aria-live="polite"></div>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
@@ -762,6 +814,50 @@
       document.getElementById("toTop").classList.toggle("show", window.scrollY > 600);
     }, { passive: true });
     document.getElementById("toTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    /* ---- PWA install prompt ---- */
+    let deferredPrompt = null;
+    const banner = document.getElementById("installBanner");
+    const installBtn = document.getElementById("installBtn");
+    const dismissBtn = document.getElementById("dismissBtn");
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      // Don't show if user dismissed before
+      if (!sessionStorage.getItem("pwa-dismissed")) {
+        // Small delay so it doesn't pop on first glance
+        setTimeout(() => banner.classList.add("show"), 3000);
+      }
+    });
+
+    installBtn.addEventListener("click", async () => {
+      banner.classList.remove("show");
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (outcome === "accepted") {
+        // Show a brief success toast
+        const t = document.getElementById("toast");
+        if (t) { t.textContent = "App installed — find it on your home screen."; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000); }
+      }
+    });
+
+    dismissBtn.addEventListener("click", () => {
+      banner.classList.remove("show");
+      sessionStorage.setItem("pwa-dismissed", "1");
+    });
+
+    // Hide banner if already installed (standalone mode)
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+      banner.style.display = "none";
+    }
+
+    window.addEventListener("appinstalled", () => {
+      banner.classList.remove("show");
+      deferredPrompt = null;
+    });
 
     /* ---- boot + live cross-tab sync ---- */
     renderPage();

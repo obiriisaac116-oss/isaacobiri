@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Admin — Portfolio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <style>
     :root {
       --accent: #6d28d9; --accent-2: #0891b2;
@@ -78,11 +79,48 @@
 
     @media (max-width: 780px) {
       .layout { grid-template-columns: 1fr; }
-      .side { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); }
-      .side button { width: auto; white-space: nowrap; }
+      .side {
+        display: flex; overflow-x: auto; overflow-y: hidden;
+        border-right: 0; border-bottom: 1px solid var(--border);
+        padding: 8px 10px; gap: 4px; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .side::-webkit-scrollbar { display: none; }
+      .side button {
+        width: auto; white-space: nowrap; flex: none;
+        padding: 8px 14px; font-size: 13.5px;
+      }
       .grid2 { grid-template-columns: 1fr; }
       .imgrow { grid-template-columns: 1fr 56px; }
-      .content { padding: 18px 14px; }
+      .content { padding: 14px 12px; }
+      h2.page { font-size: 18px; }
+      .topbar { padding: 10px 14px; }
+      .topbar strong { font-size: 14px; }
+      .btn { padding: 8px 12px; font-size: 13px; }
+      .savebar { padding: 10px 0 16px; gap: 8px; flex-wrap: wrap; }
+      .savebar span { font-size: 12px; }
+      .card { padding: 14px; }
+      .list-item { padding: 12px; }
+    }
+
+    /* install banner in admin */
+    .install-banner {
+      display: none; align-items: center; gap: 12px;
+      background: #f8f7ff; border: 1px solid #ddd6fe; border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 16px;
+    }
+    .install-banner.show { display: flex; }
+    .install-banner .ib-text strong { display: block; font-size: 14px; }
+    .install-banner .ib-text span { font-size: 12.5px; color: var(--muted); }
+    .install-banner .ib-btns { display: flex; gap: 8px; margin-left: auto; }
+    .install-banner .ib-install {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff; border: 0; border-radius: 8px; padding: 7px 14px;
+      font: 700 13px inherit; cursor: pointer;
+    }
+    .install-banner .ib-dismiss {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font: 600 13px inherit; cursor: pointer;
     }
   </style>
 </head>
@@ -116,6 +154,18 @@
     <div class="layout">
       <nav class="side" id="sideNav" aria-label="Admin sections"></nav>
       <div class="content" role="main">
+        <!-- PWA install prompt (shown when installable) -->
+        <div class="install-banner" id="adminInstallBanner">
+          <div>📲</div>
+          <div class="ib-text">
+            <strong>Add to home screen</strong>
+            <span>Install for quick phone access</span>
+          </div>
+          <div class="ib-btns">
+            <button class="ib-install" id="adminInstallBtn">Install</button>
+            <button class="ib-dismiss" id="adminDismissBtn" aria-label="Dismiss">✕</button>
+          </div>
+        </div>
         <div id="pageHost"></div>
         <div class="savebar">
           <button class="btn" onclick="saveAll()">Save changes</button>
@@ -614,6 +664,33 @@ function saveSiteData(data) {
       }
     });
 
+    /* ===== PWA install prompt ===== */
+    let _deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      _deferredPrompt = e;
+      const banner = document.getElementById("adminInstallBanner");
+      if (banner && !sessionStorage.getItem("pwa-dismissed-admin")) {
+        banner.classList.add("show");
+      }
+    });
+    document.getElementById("adminInstallBtn").addEventListener("click", async () => {
+      document.getElementById("adminInstallBanner").classList.remove("show");
+      if (!_deferredPrompt) return;
+      _deferredPrompt.prompt();
+      const { outcome } = await _deferredPrompt.userChoice;
+      _deferredPrompt = null;
+      if (outcome === "accepted") toast("App installed — find it on your home screen.");
+    });
+    document.getElementById("adminDismissBtn").addEventListener("click", () => {
+      document.getElementById("adminInstallBanner").classList.remove("show");
+      sessionStorage.setItem("pwa-dismissed-admin", "1");
+    });
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+      const b = document.getElementById("adminInstallBanner");
+      if (b) b.style.display = "none";
+    }
+
     /* ===== boot ===== */
     function openApp() {
       $id("loginScreen").style.display = "none";
@@ -627,6 +704,10 @@ function saveSiteData(data) {
       if (sessionStorage.getItem("portfolio-admin-auth") === "1") openApp();
       else $id("loginScreen").style.display = "flex";
       $id("pwInput").addEventListener("keydown", e => { if (e.key === "Enter") tryLogin(); });
+      /* register service worker so admin page can also trigger install */
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
     })();
   </script>
 </body>
