@@ -50,6 +50,7 @@
       background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700;
     }
     .skip-link:focus { left: 8px; }
+    .sr-only { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
     .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
 
@@ -193,10 +194,28 @@
     .ref img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex: none; }
     .ref small { color: var(--muted); font-size: 12.5px; display: block; line-height: 1.5; }
 
+    /* slider shimmer while images load */
+    .hero-slider::before {
+      content: ""; position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(90deg, #1e293b 0%, #334155 50%, #1e293b 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .hero-slider img { z-index: 2; }
+    .hero-slider .dots { z-index: 3; }
+
     .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-    .gallery-item { position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: #0f172a; }
-    .gallery-item .slide { height: 190px; background-size: cover; background-position: center; position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
-    .gallery-item .slide.on { opacity: 1; }
+    .gallery-item {
+      position: relative; border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow); background: #0f172a;
+      height: 190px; /* explicit height prevents CLS */
+    }
+    .gallery-item img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0; transition: opacity .8s ease; margin: 0;
+    }
+    .gallery-item img.on { opacity: 1; }
     .gallery-item figcaption { position: absolute; bottom: 0; left: 0; right: 0; z-index: 2; padding: 26px 12px 10px; font-size: 13px; color: #fff; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
 
     .docs-list { display: flex; flex-direction: column; gap: 10px; }
@@ -435,7 +454,7 @@
         <div class="contact-grid">
           <form class="card" id="contactForm" novalidate>
             <div class="contact-form">
-              <label for="fName" class="sr-only" style="position:absolute;left:-9999px">Your name</label>
+              <label for="fName" class="sr-only">Your name</label>
               <input type="text" id="fName" name="name" placeholder="Your name" required autocomplete="name">
               <input type="text" name="subject" placeholder="Subject" required aria-label="Subject">
               <input type="email" name="email" placeholder="Email" required autocomplete="email" aria-label="Your email">
@@ -470,7 +489,7 @@
         <div class="footer-note" id="footSub"></div>
       </div>
       <div class="socials" id="socialsRow"></div>
-      <div class="footer-note">© <span id="year"></span> <span id="footName2">Isaac Obiri</span>. <a href="admin.html">Admin</a></div>
+      <div class="footer-note">© <span id="year"></span> <span id="footName2">Isaac Obiri</span>.</div>
     </div>
   </footer>
 
@@ -567,7 +586,7 @@
       const tlLead = data.about.leadership.map(l => `
         <div class="tl-item">
           <div class="when">${esc(l.period)}<span class="tag">LEADERSHIP</span></div>
-          <div><h3>${esc(l.role)}</h3><p>${esc(l.period)}</p></div>
+          <div><h3>${esc(l.role)}</h3></div>
         </div>`).join("");
       const tlComm = data.about.community ? `
         <div class="tl-item">
@@ -609,7 +628,7 @@
           </div>
         </div>`).join("");
 
-      /* ---- gallery ---- */
+      /* ---- gallery (real <img> elements for a11y + SEO + native lazy load) ---- */
       const galleryGrid = document.getElementById("galleryGrid");
       galleryGrid.innerHTML = "";
       (window.__galTimers || []).forEach(clearInterval);
@@ -618,17 +637,19 @@
         const item = document.createElement("figure");
         item.className = "gallery-item";
         group.images.forEach((src, i) => {
-          const d = document.createElement("div");
-          d.className = "slide" + (i === 0 ? " on" : "");
-          d.style.backgroundImage = `url('${src}')`;
-          d.setAttribute("role", "img");
-          d.setAttribute("aria-label", (group.caption || "Gallery photo"));
-          item.appendChild(d);
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = group.caption || "Gallery photo";
+          img.loading = "lazy";
+          img.width = 460;
+          img.height = 190;
+          if (i === 0) img.classList.add("on");
+          item.appendChild(img);
         });
         const cap = document.createElement("figcaption");
         cap.textContent = group.caption;
         item.appendChild(cap);
-        const slides = item.querySelectorAll(".slide");
+        const slides = item.querySelectorAll("img");
         let gi = 0;
         window.__galTimers.push(setInterval(() => {
           slides[gi].classList.remove("on");

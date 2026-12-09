@@ -3,9 +3,8 @@
    Cache-first for static assets; network-first for data
    ===================================================== */
 
-const CACHE = "portfolio-v1";
+const CACHE = "portfolio-v2";
 const PRECACHE = [
-  "./",
   "./index.html",
   "./cv.html",
   "./project.html",

@@ -4,8 +4,11 @@
    pages can never drift apart. Depends on site-data.js.
    ===================================================== */
 
-/* HTML-escape any value */
-const esc = window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* HTML-escape any value — assigned to window so all pages can use it */
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+window.esc = esc;
 
 /* Absolute URL for a (possibly relative) asset, based on meta.siteUrl */
 function absUrl(path) {
@@ -51,23 +54,31 @@ function nameBlockHTML(d) {
   return `<span class="nb-name">${esc(d.profile.name)}</span><span class="nb-role">${esc(d.profile.jobTitle || "")}</span>`;
 }
 
-/* <head> SEO/OG meta tags injected dynamically from site data */
+/* <head> SEO/OG meta tags injected dynamically from site data.
+   Idempotent — clears previously injected tags before re-running. */
 function injectMeta(d) {
+  /* Remove any tags we previously injected so re-renders don't duplicate */
+  document.querySelectorAll('[data-injected]').forEach(el => el.remove());
+
   const m = d.meta || {};
   const title = `${d.profile.name}${d.profile.jobTitle ? " — " + d.profile.jobTitle : ""}`;
   const desc = (d.profile.intro || "").slice(0, 160);
+
   const add = (attr, key, val) => {
     if (!val) return;
     const tag = document.createElement("meta");
     tag.setAttribute(attr, key);
     tag.setAttribute("content", val);
+    tag.setAttribute("data-injected", "1");
     document.head.appendChild(tag);
   };
+
   document.title = m.siteTitle || title;
   add("name", "description", desc);
   add("property", "og:title", title);
   add("property", "og:type", "website");
   add("property", "og:description", desc);
+
   const ogImg = absUrl(d.profile.photo);
   if (m.siteUrl && ogImg) {
     add("property", "og:url", m.siteUrl.replace(/\/+$/, "") + "/");
@@ -76,12 +87,22 @@ function injectMeta(d) {
     add("name", "twitter:title", title);
     add("name", "twitter:description", desc);
     add("name", "twitter:image", ogImg);
-    const link = document.createElement("link");
-    link.rel = "canonical";
-    link.href = m.siteUrl.replace(/\/+$/, "") + "/";
-    document.head.appendChild(link);
+
+    /* canonical — only one ever */
+    const existing = document.querySelector('link[rel="canonical"][data-injected]');
+    if (!existing) {
+      const link = document.createElement("link");
+      link.rel = "canonical";
+      link.href = m.siteUrl.replace(/\/+$/, "") + "/";
+      link.setAttribute("data-injected", "1");
+      document.head.appendChild(link);
+    } else {
+      existing.href = m.siteUrl.replace(/\/+$/, "") + "/";
+    }
   }
-  /* JSON-LD Person schema for rich results */
+
+  /* JSON-LD — replace, never append a second one */
+  const existingLd = document.querySelector('script[type="application/ld+json"][data-injected]');
   const ld = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -94,10 +115,15 @@ function injectMeta(d) {
     url: m.siteUrl || undefined,
     sameAs: [d.socials.github, d.socials.linkedin, d.socials.x].filter(Boolean)
   };
-  const script = document.createElement("script");
-  script.type = "application/ld+json";
-  script.textContent = JSON.stringify(ld);
-  document.head.appendChild(script);
+  if (existingLd) {
+    existingLd.textContent = JSON.stringify(ld);
+  } else {
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.setAttribute("data-injected", "1");
+    script.textContent = JSON.stringify(ld);
+    document.head.appendChild(script);
+  }
 }
 
 /* Re-render hook: any page that defines window.renderPage gets
