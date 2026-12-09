@@ -5,82 +5,168 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Project — Isaac Obiri</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#6d28d9" />
   <style>
     :root {
       --accent: #6d28d9; --accent-2: #0891b2;
       --ink: #0f172a; --muted: #64748b;
       --bg: #f6f7fb; --card: #fff; --border: #e2e8f0;
       --shadow: 0 4px 16px rgba(15, 23, 42, .07);
+      --focus: 0 0 0 3px rgba(109,40,217,.35);
     }
     * { box-sizing: border-box; margin: 0; }
-    body { font-family: Inter, system-ui, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+    :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+    body {
+      font-family: Inter, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.65;
+    }
     a { color: var(--accent); text-decoration: none; }
-    .wrap { max-width: 780px; margin: 0 auto; padding: 28px 20px 60px; }
+    .wrap { max-width: 800px; margin: 0 auto; padding: 28px 20px 60px; }
 
-    .backlink { font-size: 14px; font-weight: 600; display: inline-block; margin-bottom: 18px; }
-    .backlink::before { content: "← "; }
+    .topnav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .backlink { font-size: 14px; font-weight: 600; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    .backlink:hover { background: #ede9fe; color: var(--accent); }
+
+    .proj-nav { display: flex; gap: 8px; }
+    .proj-nav a {
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px;
+      border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600;
+      color: var(--muted); background: #fff;
+    }
+    .proj-nav a:hover { color: var(--accent); border-color: var(--accent); }
+    .proj-nav a.disabled { opacity: .4; pointer-events: none; }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px 30px; box-shadow: var(--shadow); }
     .pill { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: #ede9fe; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; letter-spacing: .4px; }
     h1 { font-size: 30px; line-height: 1.2; margin-bottom: 6px; }
-    .proj-hero { width: 100%; height: 300px; object-fit: cover; border-radius: 14px; margin-top: 16px; }
+    .proj-hero { width: 100%; height: 300px; object-fit: cover; border-radius: 14px; margin: 16px 0; }
 
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-    .btn { display: inline-block; padding: 10px 18px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 700; font-size: 14px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; margin-bottom: 24px; }
+    .btn { display: inline-block; padding: 10px 18px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 700; font-size: 14px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; text-decoration: none; }
     .btn.ghost { background: none; color: var(--accent); border: 1px solid var(--border); }
 
-    h2 { font-size: 15px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin: 26px 0 6px; }
+    .cs-section { margin-top: 24px; }
+    h2 { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+    h2::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     p { font-size: 15px; color: #334155; }
-    .tech-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .tech-list span { border: 1px solid var(--border); background: #f7f9fc; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .chiprow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .chip { border: 1px solid var(--border); background: #f7f9fc; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+
+    .all-projects { margin-top: 36px; border-top: 1px solid var(--border); padding-top: 20px; }
+    .all-projects h3 { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+    .proj-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    .thumb {
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      background: #fff; text-decoration: none; color: var(--ink);
+      box-shadow: var(--shadow); transition: transform .15s, box-shadow .2s;
+    }
+    .thumb:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,23,42,.12); }
+    .thumb.current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .thumb img { height: 100px; width: 100%; object-fit: cover; }
+    .thumb .tl { padding: 8px 10px; font-size: 13px; font-weight: 600; }
   </style>
 </head>
 
 <body>
   <div class="wrap">
-    <a class="backlink" href="index.html#projects">Back to portfolio</a>
-    <div class="card" id="projCard">
+    <nav class="topnav" aria-label="Project navigation">
+      <a class="backlink" href="index.html#projects">← All projects</a>
+      <div class="proj-nav">
+        <a id="prevProj" href="#" aria-label="Previous project">← Prev</a>
+        <a id="nextProj" href="#" aria-label="Next project">Next →</a>
+      </div>
+    </nav>
+
+    <div class="card">
       <span class="pill">CASE STUDY</span>
       <h1 id="pTitle"></h1>
-      <p id="pDesc" style="font-size:16px"></p>
-      <img class="proj-hero" id="pImage" alt="Project screenshot" onerror="this.style.display='none'">
+      <p id="pDesc" style="font-size:16px;color:#334155"></p>
+      <img class="proj-hero" id="pImage" alt="Project screenshot" loading="eager">
       <div class="actions" id="pActions"></div>
-      <h2>The problem</h2>
-      <p id="pProblem"></p>
-      <h2>My approach</h2>
-      <p id="pApproach"></p>
-      <h2>Technologies used</h2>
-      <div class="tech-list" id="pTech"></div>
-      <h2>What I learned</h2>
-      <p id="pLearnings"></p>
+
+      <div class="cs-section">
+        <h2>The problem</h2>
+        <p id="pProblem"></p>
+      </div>
+      <div class="cs-section">
+        <h2>My approach</h2>
+        <p id="pApproach"></p>
+      </div>
+      <div class="cs-section">
+        <h2>Technologies used</h2>
+        <div class="chiprow" id="pTech"></div>
+      </div>
+      <div class="cs-section">
+        <h2>What I learned</h2>
+        <p id="pLearnings"></p>
+      </div>
+    </div>
+
+    <div class="all-projects">
+      <h3>All projects</h3>
+      <div class="proj-thumbs" id="projThumbs"></div>
     </div>
   </div>
 
   <script src="site-data.js"></script>
+  <script src="render.js"></script>
   <script>
-    const data = loadSiteData();
-    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const id = Math.max(0, Math.min(data.projects.length - 1, parseInt(new URLSearchParams(location.search).get("id") || "0", 10) || 0));
-    const p = data.projects[id];
-    const cs = p.caseStudy || {};
+    function renderPage() {
+      const data = loadSiteData();
+      window.SITE = data;
+      const id = Math.max(0, Math.min(data.projects.length - 1,
+        parseInt(new URLSearchParams(location.search).get("id") || "0", 10) || 0));
+      const p = data.projects[id];
+      const cs = p.caseStudy || {};
+      const PLACEHOLDER = "To be added — open the admin panel to write this section.";
 
-    document.title = p.title + " — Isaac Obiri";
-    document.getElementById("pTitle").textContent = p.title;
-    document.getElementById("pDesc").textContent = p.description || "";
-    const img = document.getElementById("pImage");
-    if (p.image) { img.src = p.image; img.style.display = ""; } else img.style.display = "none";
+      document.title = p.title + " — Isaac Obiri";
 
-    const acts = [];
-    if (p.link) acts.push(`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">View the code</a>`);
-    if (p.demo) acts.push(`<a class="btn ghost" href="${esc(p.demo)}" target="_blank" rel="noopener">Live demo</a>`);
-    acts.push(`<a class="btn ghost" href="cv.html" target="_blank">Download my CV</a>`);
-    document.getElementById("pActions").innerHTML = acts.join("");
+      document.getElementById("pTitle").textContent = p.title;
+      document.getElementById("pDesc").textContent = p.description || "";
 
-    document.getElementById("pProblem").textContent = cs.problem || "To be added — the admin panel lets the site owner write this section.";
-    document.getElementById("pApproach").textContent = cs.approach || "To be added.";
-    document.getElementById("pTech").innerHTML = (cs.tech || "").split(",").map(t => t.trim()).filter(Boolean)
-      .map(t => `<span>${esc(t)}</span>`).join("") || "<span>To be added</span>";
-    document.getElementById("pLearnings").textContent = cs.learnings || "To be added.";
+      const img = document.getElementById("pImage");
+      if (p.image) { img.src = p.image; img.alt = "Screenshot of " + p.title; }
+      else img.style.display = "none";
+
+      /* action buttons */
+      const acts = [];
+      if (p.link) acts.push(`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">View the code</a>`);
+      if (p.demo) acts.push(`<a class="btn ghost" href="${esc(p.demo)}" target="_blank" rel="noopener">Live demo</a>`);
+      acts.push(`<a class="btn ghost" href="cv.html">Download my CV</a>`);
+      acts.push(`<a class="btn ghost" href="index.html#contact">Contact me</a>`);
+      document.getElementById("pActions").innerHTML = acts.join("");
+
+      /* case study */
+      document.getElementById("pProblem").textContent = cs.problem || PLACEHOLDER;
+      document.getElementById("pApproach").textContent = cs.approach || PLACEHOLDER;
+      document.getElementById("pTech").innerHTML = (cs.tech || "")
+        .split(",").map(t => t.trim()).filter(Boolean)
+        .map(t => `<span class="chip">${esc(t)}</span>`).join("") || `<span class="chip">To be added</span>`;
+      document.getElementById("pLearnings").textContent = cs.learnings || PLACEHOLDER;
+
+      /* prev / next */
+      const prevEl = document.getElementById("prevProj");
+      const nextEl = document.getElementById("nextProj");
+      if (id === 0) prevEl.classList.add("disabled");
+      else prevEl.href = "project.html?id=" + (id - 1);
+      if (id === data.projects.length - 1) nextEl.classList.add("disabled");
+      else nextEl.href = "project.html?id=" + (id + 1);
+      if (id === 0) prevEl.setAttribute("aria-disabled", "true");
+      if (id === data.projects.length - 1) nextEl.setAttribute("aria-disabled", "true");
+
+      /* thumbnail strip */
+      document.getElementById("projThumbs").innerHTML = data.projects.map((pr, i) => `
+        <a class="thumb${i === id ? " current" : ""}" href="project.html?id=${i}" aria-current="${i === id ? "page" : "false"}">
+          <img src="${esc(pr.image)}" alt="${esc(pr.title)}" loading="lazy" width="360" height="100" onerror="this.style.display='none'">
+          <div class="tl">${esc(pr.title)}</div>
+        </a>`).join("");
+    }
+
+    renderPage();
+    syncAcrossTabs();
   </script>
 </body>
 

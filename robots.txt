@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /documents/
+
+# Replace SITE_URL with your actual domain once hosted
+Sitemap: SITE_URL/sitemap.xml

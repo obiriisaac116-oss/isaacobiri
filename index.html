@@ -5,7 +5,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Isaac Obiri — Portfolio</title>
-  <meta name="description" content="Portfolio of Isaac Obiri, BTech Information Technology student at Takoradi Technical University." />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <style>
     :root {
       --accent: #6d28d9;
@@ -18,11 +20,17 @@
       --maxw: 1120px;
       --shadow: 0 4px 16px rgba(15, 23, 42, .07);
       --radius: 14px;
+      --focus: 0 0 0 3px rgba(109, 40, 217, .35);
     }
 
     * { box-sizing: border-box; margin: 0; }
 
     html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
 
     body {
       font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -35,6 +43,14 @@
     a { color: var(--accent); text-decoration: none; }
     ul { padding-left: 20px; }
 
+    :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
+
+    .skip-link {
+      position: absolute; left: -9999px; top: 8px; z-index: 100;
+      background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700;
+    }
+    .skip-link:focus { left: 8px; }
+
     .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
 
     /* ---------- header ---------- */
@@ -44,14 +60,11 @@
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    .header-inner {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 0; gap: 12px;
-    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
     .brand strong { display: block; font-size: 17px; }
-    .brand span { font-size: 13px; color: var(--muted); }
+    .brand span { font-size: 12.5px; color: var(--muted); display: block; max-width: 280px; }
 
     nav.main-nav { display: flex; gap: 4px; flex-wrap: wrap; }
     nav.main-nav a {
@@ -59,33 +72,16 @@
       color: var(--ink); font-size: 14px;
     }
     nav.main-nav a:hover { background: #ede9fe; color: var(--accent); }
-    nav.main-nav a.active { background: var(--accent); color: #fff; }
+    nav.main-nav a[aria-current] { background: var(--accent); color: #fff; }
 
-    /* ---------- hero ---------- */
-    .hero { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; margin: 30px 0; align-items: start; }
-    .hero-slider {
-      position: relative; border-radius: var(--radius); overflow: hidden;
-      height: 400px; box-shadow: var(--shadow);
+    .menu-toggle {
+      display: none; border: 1px solid var(--border); background: #fff; border-radius: 10px;
+      padding: 9px 12px; cursor: pointer; align-items: center; gap: 7px; font: 600 13px inherit;
     }
-    .hero-slider figure {
-      position: absolute; inset: 0; margin: 0; opacity: 0;
-      background-size: cover; background-position: center;
-      transition: opacity 1s ease;
-    }
-    .hero-slider figure.active { opacity: 1; }
-    .hero-slider .dots {
-      position: absolute; bottom: 14px; left: 0; right: 0;
-      display: flex; justify-content: center; gap: 8px;
-    }
-    .hero-slider .dots button {
-      width: 10px; height: 10px; border-radius: 50%; padding: 0;
-      border: 2px solid #fff; background: transparent; cursor: pointer;
-    }
-    .hero-slider .dots button.on { background: #fff; }
+    .menu-toggle .bars { display: inline-flex; flex-direction: column; gap: 3px; }
+    .menu-toggle .bars i { width: 16px; height: 2px; background: var(--ink); border-radius: 2px; display: block; }
 
-    .hero-side { display: flex; flex-direction: column; gap: 16px; }
-
-    /* ---------- job-seeker hero banner ---------- */
+    /* ---------- hero banner ---------- */
     .job-hero {
       margin: 34px 0 8px;
       padding: 34px 36px;
@@ -114,43 +110,26 @@
     .strengths { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
     .strengths li { font-size: 14px; color: #334155; display: flex; gap: 8px; align-items: flex-start; }
     .strengths li::before { content: "✓"; color: var(--accent-2); font-weight: 800; flex: none; }
-    @media (max-width: 760px) {
-      .job-hero { grid-template-columns: 1fr; }
-      .job-hero .headshot { justify-self: center; width: 150px; height: 150px; }
-    }
 
-    /* ---------- experience timeline ---------- */
-    .timeline { display: flex; flex-direction: column; gap: 14px; }
-    .tl-item {
-      display: grid; grid-template-columns: 150px 1fr; gap: 16px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow);
+    /* ---------- slider & layout ---------- */
+    .hero { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; margin: 30px 0; align-items: start; }
+    .hero-slider { position: relative; border-radius: var(--radius); overflow: hidden; height: 400px; box-shadow: var(--shadow); background: #0f172a; }
+    .hero-slider img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: 0; transition: opacity 1s ease; margin: 0;
     }
-    .tl-item .when { font-size: 13px; font-weight: 700; color: var(--accent); }
-    .tl-item .when .tag {
-      display: block; margin-top: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .4px;
-      color: #fff; background: var(--accent-2); border-radius: 999px; padding: 2px 9px; width: fit-content;
+    .hero-slider img.active { opacity: 1; }
+    .hero-slider .dots { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
+    .hero-slider .dots button {
+      width: 12px; height: 12px; border-radius: 50%; padding: 0;
+      border: 2px solid #fff; background: transparent; cursor: pointer;
     }
-    .tl-item h3 { font-size: 16.5px; margin-bottom: 4px; }
-    .tl-item p { font-size: 14.5px; color: #334155; }
-    @media (max-width: 640px) {
-      .tl-item { grid-template-columns: 1fr; gap: 6px; }
-      .strengths { grid-template-columns: 1fr; }
-      .job-hero { padding: 24px 20px; }
-    }
+    .hero-slider .dots button.on { background: #fff; }
+    .hero-side { display: flex; flex-direction: column; gap: 16px; }
 
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
     .card h3 { margin-bottom: 10px; font-size: 17px; }
-    .pill {
-      display: inline-block; font-size: 12px; font-weight: 700;
-      color: var(--accent); background: #ede9fe; border-radius: 999px;
-      padding: 3px 10px; margin-bottom: 8px; letter-spacing: .4px;
-    }
-
-    .student-id { font-weight: 800; font-size: 16px; color: var(--accent); }
+    .pill { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: #ede9fe; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; letter-spacing: .4px; }
 
     .btn {
       display: inline-block; padding: 10px 18px; border-radius: 10px; border: 0;
@@ -162,7 +141,6 @@
     .btn.small { padding: 6px 12px; font-size: 12.5px; }
     .project-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
-    /* ---------- info grid ---------- */
     .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 22px 0 0; }
     .courses img { height: 150px; width: 100%; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
     .courses ul { columns: 2; font-size: 14px; }
@@ -172,14 +150,12 @@
     .calendar td, .calendar th { padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
     .calendar td:first-child { white-space: nowrap; font-weight: 600; }
 
-    /* ---------- testimonials ---------- */
     .testimonials { display: flex; flex-direction: column; gap: 14px; }
     .test { display: flex; gap: 12px; align-items: flex-start; }
     .test img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none; }
     .test p { margin: 0; font-size: 14px; color: #334155; }
     .test strong { font-size: 14px; }
 
-    /* ---------- sections ---------- */
     section { margin: 46px 0; }
     .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; gap: 10px; }
     .section-head h2 { font-size: 26px; }
@@ -190,17 +166,20 @@
     .about-card h3 { margin-top: 16px; }
     .about-card h3:first-child { margin-top: 0; }
     .about-card ul, .about-card p { font-size: 14.5px; color: #334155; }
-    .exp-item { margin-bottom: 8px; font-size: 14.5px; color: #334155; }
-    .exp-item strong { color: var(--ink); }
 
-    /* ---------- skills ---------- */
+    .timeline { display: flex; flex-direction: column; gap: 14px; }
+    .tl-item { display: grid; grid-template-columns: 150px 1fr; gap: 16px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+    .tl-item .when { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .tl-item .when .tag { display: block; margin-top: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .4px; color: #fff; background: var(--accent-2); border-radius: 999px; padding: 2px 9px; width: fit-content; }
+    .tl-item h3 { font-size: 16.5px; margin-bottom: 4px; }
+    .tl-item p { font-size: 14.5px; color: #334155; }
+
     .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
     .skill { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
     .skill .row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
     .skill .bar { height: 8px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
     .skill .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 
-    /* ---------- projects ---------- */
     .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
     .project { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .2s, box-shadow .3s; }
     .project:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(15, 23, 42, .12); }
@@ -209,45 +188,36 @@
     .project h3 { font-size: 16px; margin-bottom: 6px; }
     .project p { font-size: 14px; color: var(--muted); }
 
-    /* ---------- references ---------- */
     .refs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
     .ref { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .ref img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex: none; }
     .ref small { color: var(--muted); font-size: 12.5px; display: block; line-height: 1.5; }
 
-    /* ---------- gallery ---------- */
     .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
     .gallery-item { position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: #0f172a; }
-    .gallery-item .slide { height: 190px; background-size: cover; background-position: center; transition: opacity .8s ease; position: absolute; inset: 0; opacity: 0; }
+    .gallery-item .slide { height: 190px; background-size: cover; background-position: center; position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
     .gallery-item .slide.on { opacity: 1; }
-    .gallery-item figcaption {
-      position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;
-      padding: 26px 12px 10px; font-size: 13px; color: #fff; text-align: center;
-      background: linear-gradient(transparent, rgba(0,0,0,.65));
-    }
+    .gallery-item figcaption { position: absolute; bottom: 0; left: 0; right: 0; z-index: 2; padding: 26px 12px 10px; font-size: 13px; color: #fff; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
 
-    /* ---------- documents ---------- */
     .docs-list { display: flex; flex-direction: column; gap: 10px; }
     .doc { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
     .doc .n { width: 28px; height: 28px; border-radius: 8px; background: #ede9fe; color: var(--accent); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
     .doc .title { flex: 1; font-size: 14.5px; }
 
-    /* ---------- contact ---------- */
     .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
     .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .contact-form input, .contact-form textarea {
-      padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border);
-      font-size: 14px; font-family: inherit; background: #fbfcfe; width: 100%;
-    }
+    .contact-form input, .contact-form textarea { padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border); font-size: 14px; font-family: inherit; background: #fbfcfe; width: 100%; }
     .contact-form input:focus, .contact-form textarea:focus { outline: 2px solid #c4b5fd; border-color: var(--accent); }
     .contact-form textarea { grid-column: 1/3; min-height: 120px; resize: vertical; }
     .form-actions { grid-column: 1/3; display: flex; gap: 10px; justify-content: flex-end; }
     .form-note { grid-column: 1/3; font-size: 13px; color: var(--muted); }
+    .form-note.ok { color: #16a34a; font-weight: 600; }
+    .form-note.err { color: #dc2626; font-weight: 600; }
     .contact-details { font-size: 14.5px; }
     .contact-details .item { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; }
     .contact-details .item .k { font-weight: 700; min-width: 70px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .4px; }
+    .copy-btn { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 4px 10px; font: 600 12px inherit; cursor: pointer; color: var(--accent); }
 
-    /* ---------- footer ---------- */
     footer.site-footer { border-top: 1px solid var(--border); margin-top: 50px; padding: 26px 0 34px; }
     .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .socials { display: flex; gap: 14px; flex-wrap: wrap; }
@@ -258,30 +228,57 @@
 
     .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
     .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+
+    .to-top {
+      position: fixed; right: 18px; bottom: 18px; z-index: 40;
+      width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; color: var(--accent); font-size: 18px; cursor: pointer;
+      box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .to-top.show { opacity: 1; pointer-events: auto; }
 
     @media (max-width: 940px) {
+      .menu-toggle { display: inline-flex; }
+      nav.main-nav {
+        display: none; position: absolute; top: 100%; left: 0; right: 0;
+        background: #fff; border-bottom: 1px solid var(--border);
+        flex-direction: column; padding: 10px 16px 14px; box-shadow: 0 12px 24px rgba(15,23,42,.08);
+      }
+      nav.main-nav.open { display: flex; }
+      nav.main-nav a { padding: 11px 8px; font-size: 15px; border-radius: 8px; }
       .hero { grid-template-columns: 1fr; }
       .info-grid, .about-grid, .contact-grid { grid-template-columns: 1fr; }
       .about-grid img.photo { max-height: 320px; }
-      nav.main-nav { display: none; }
       .contact-form { grid-template-columns: 1fr; }
       .contact-form textarea, .form-actions, .form-note { grid-column: auto; }
+    }
+    @media (max-width: 760px) {
+      .job-hero { grid-template-columns: 1fr; padding: 24px 20px; }
+      .job-hero .headshot { justify-self: center; width: 150px; height: 150px; }
+      .strengths { grid-template-columns: 1fr; }
+      .tl-item { grid-template-columns: 1fr; gap: 6px; }
     }
   </style>
 </head>
 
 <body>
+  <a class="skip-link" href="#home">Skip to main content</a>
+
   <header class="site-header">
     <div class="wrap header-inner">
       <div class="brand">
-        <img id="brandLogo" src="images/TTU_logo.jpg" alt="Logo">
+        <img id="brandLogo" src="images/opt/TTU_logo.webp" alt="Site logo">
         <div>
           <strong id="brandName">Isaac Obiri</strong>
-          <span id="brandId">Student ID: BC/ITD/24/126</span>
+          <span id="brandId"></span>
         </div>
       </div>
-      <nav class="main-nav" id="mainNav">
-        <a href="#home" class="active">Home</a>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu">
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span> Menu
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a href="#home" aria-current="page">Home</a>
         <a href="#about">About</a>
         <a href="#skills">Skills</a>
         <a href="#projects">Projects</a>
@@ -294,29 +291,28 @@
   </header>
 
   <div class="wrap">
-    <!-- HERO -->
     <main id="home">
-      <!-- PROFESSIONAL INTRO BANNER -->
+      <!-- HERO BANNER -->
       <div class="job-hero">
         <div class="job-intro">
           <span class="pill">OPEN TO WORK</span>
           <h1 id="heroName">Isaac Obiri</h1>
-          <div class="hero-role" id="heroRole">Aspiring Software Developer &amp; IT Student</div>
+          <div class="hero-role" id="heroRole"></div>
           <div class="avail" id="heroAvail"></div>
           <p class="hero-summary" id="heroSummary"></p>
           <div class="hero-ctas">
             <a class="btn" href="#projects">View my work</a>
-            <a class="btn ghost" href="cv.html" target="_blank">Download CV</a>
+            <a class="btn ghost" href="cv.html">Download CV</a>
             <a class="btn ghost" href="#contact">Contact me</a>
             <a class="btn ghost" id="heroLinkedin" href="" target="_blank" rel="noopener" style="display:none">Connect on LinkedIn</a>
           </div>
           <ul class="strengths" id="strengthsList"></ul>
         </div>
-        <img class="headshot" id="heroPhoto" src="images/obiri.jpg" alt="Portrait of Isaac Obiri">
+        <img class="headshot" id="heroPhoto" src="images/opt/obiri.webp" alt="Portrait of Isaac Obiri" width="200" height="200" fetchpriority="high">
       </div>
 
       <div class="hero">
-        <div class="hero-slider" id="heroSlider">
+        <div class="hero-slider" id="heroSlider" aria-label="Photo slideshow" aria-live="off">
           <div class="dots" id="heroDots"></div>
         </div>
 
@@ -326,7 +322,7 @@
             <p id="introText" style="font-size:14.5px;color:#334155;margin-top:4px"></p>
             <div class="hero-ctas" style="margin-top:12px">
               <a class="btn" href="#about">Read more</a>
-              <a class="btn ghost" href="mailto:Obiriisaac116@gmail.com" id="emailCta">Email me</a>
+              <a class="btn ghost" href="#contact">Get in touch</a>
             </div>
           </div>
 
@@ -341,27 +337,27 @@
       <div class="info-grid">
         <div class="card courses">
           <h3>Courses I'm Pursuing This Semester</h3>
-          <img id="aboutPhoto" src="images/obiri.jpg" alt="Courses image">
+          <img id="aboutPhoto" src="images/opt/obiri.webp" alt="Isaac Obiri" loading="lazy" width="640" height="150">
           <ul id="coursesList"></ul>
         </div>
 
         <div class="card calendar">
           <h3>Calendar — Rest of the Year</h3>
           <table>
-            <thead><tr><th>Date</th><th>Activity</th></tr></thead>
+            <thead><tr><th scope="col">Date</th><th scope="col">Activity</th></tr></thead>
             <tbody id="calendarBody"></tbody>
           </table>
         </div>
       </div>
 
       <!-- ABOUT -->
-      <section id="about" class="reveal">
+      <section id="about" class="reveal" aria-labelledby="aboutH">
         <div class="section-head">
-          <h2>About Me</h2>
-          <div class="hint">Education, experience, leadership & more</div>
+          <h2 id="aboutH">About Me</h2>
+          <div class="hint">Education &amp; background</div>
         </div>
         <div class="about-grid">
-          <img class="photo" id="aboutPhoto2" src="images/obiri.jpg" alt="Isaac Obiri">
+          <img class="photo" id="aboutPhoto2" src="images/opt/obiri.webp" alt="Portrait of Isaac Obiri" loading="lazy">
           <div class="card about-card">
             <h3>Educational Qualifications</h3>
             <ul id="eduList"></ul>
@@ -377,83 +373,85 @@
       </section>
 
       <!-- EXPERIENCE -->
-      <section id="experience" class="reveal">
+      <section id="experience" class="reveal" aria-labelledby="expH">
         <div class="section-head">
-          <h2>Experience</h2>
+          <h2 id="expH">Experience</h2>
           <div class="hint">Internships, leadership &amp; initiative</div>
         </div>
         <div class="timeline" id="expTimeline"></div>
       </section>
 
       <!-- SKILLS -->
-      <section id="skills" class="reveal">
+      <section id="skills" class="reveal" aria-labelledby="skillsH">
         <div class="section-head">
-          <h2>Skills</h2>
+          <h2 id="skillsH">Skills</h2>
           <div class="hint">Technical proficiency at a glance</div>
         </div>
         <div class="skills-grid" id="skillsGrid"></div>
       </section>
 
       <!-- PROJECTS -->
-      <section id="projects" class="reveal">
+      <section id="projects" class="reveal" aria-labelledby="projH">
         <div class="section-head">
-          <h2>Projects</h2>
-          <div class="hint">Academic & personal work</div>
+          <h2 id="projH">Projects</h2>
+          <div class="hint">Academic &amp; personal work</div>
         </div>
         <div class="projects-grid" id="projectsGrid"></div>
       </section>
 
       <!-- REFERENCES -->
-      <section id="references" class="reveal">
+      <section id="references" class="reveal" aria-labelledby="refsH">
         <div class="section-head">
-          <h2>References</h2>
+          <h2 id="refsH">References</h2>
           <div class="hint">Referees with contact details</div>
         </div>
         <div class="refs" id="refsGrid"></div>
       </section>
 
       <!-- GALLERY -->
-      <section id="gallery" class="reveal">
+      <section id="gallery" class="reveal" aria-labelledby="galH">
         <div class="section-head">
-          <h2>Photo Gallery</h2>
-          <div class="hint">Photos of myself, friends & family</div>
+          <h2 id="galH">Photo Gallery</h2>
+          <div class="hint">Photos of myself, friends &amp; family</div>
         </div>
         <div class="gallery-grid" id="galleryGrid"></div>
       </section>
 
       <!-- DOCUMENTS -->
-      <section id="documents" class="reveal">
+      <section id="documents" class="reveal" aria-labelledby="docsH">
         <div class="section-head">
-          <h2>Documents</h2>
-          <div class="hint">Certificates, results & supporting documents — click to view</div>
+          <h2 id="docsH">Documents</h2>
+          <div class="hint">Certificates, results &amp; supporting documents — click to view</div>
         </div>
         <div class="docs-list" id="docsList"></div>
       </section>
 
       <!-- CONTACT -->
-      <section id="contact" class="reveal">
+      <section id="contact" class="reveal" aria-labelledby="contactH">
         <div class="section-head">
-          <h2>Contact Me</h2>
+          <h2 id="contactH">Contact Me</h2>
           <div class="hint">Use this form to reach out</div>
         </div>
         <div class="contact-grid">
-          <form class="card" id="contactForm">
+          <form class="card" id="contactForm" novalidate>
             <div class="contact-form">
-              <input type="text" name="name" placeholder="Your name" required>
-              <input type="text" name="subject" placeholder="Subject" required>
-              <input type="email" name="email" placeholder="Email" required>
-              <input type="tel" name="phone" placeholder="Phone" required>
-              <textarea name="message" placeholder="Your message..." required></textarea>
+              <label for="fName" class="sr-only" style="position:absolute;left:-9999px">Your name</label>
+              <input type="text" id="fName" name="name" placeholder="Your name" required autocomplete="name">
+              <input type="text" name="subject" placeholder="Subject" required aria-label="Subject">
+              <input type="email" name="email" placeholder="Email" required autocomplete="email" aria-label="Your email">
+              <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel" aria-label="Your phone">
+              <textarea name="message" placeholder="Your message..." required aria-label="Your message"></textarea>
               <div class="form-actions">
                 <button type="reset" class="btn ghost">Reset</button>
-                <button type="submit" class="btn">Submit</button>
+                <button type="submit" class="btn">Send message</button>
               </div>
-              <div class="form-note" id="formNote">Submitting opens your email app with the message pre-filled.</div>
+              <div class="form-note" id="formNote" role="status" aria-live="polite"></div>
             </div>
           </form>
           <div class="card contact-details">
             <h3>Direct contact</h3>
-            <div class="item"><span class="k">Email</span><span id="cdEmail"></span></div>
+            <div class="item"><span class="k">Email</span><span id="cdEmail"></span>
+              <button class="copy-btn" id="copyEmail" type="button" aria-label="Copy email address">Copy</button></div>
             <div class="item"><span class="k">Phone</span><span id="cdPhone"></span></div>
             <div class="item"><span class="k">Location</span><span id="cdLocation"></span></div>
           </div>
@@ -462,230 +460,295 @@
     </main>
   </div>
 
+  <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div>
         <strong id="footName">Isaac Obiri</strong>
         <span id="footId" style="font-weight:700"></span>
-        <div class="footer-note" id="footSub">BTech Information Technology — Takoradi Technical University</div>
+        <div class="footer-note" id="footSub"></div>
       </div>
       <div class="socials" id="socialsRow"></div>
-      <div class="footer-note">© <span id="year"></span> Isaac Obiri. <a href="admin.html">Admin</a></div>
+      <div class="footer-note">© <span id="year"></span> <span id="footName2">Isaac Obiri</span>. <a href="admin.html">Admin</a></div>
     </div>
   </footer>
 
   <script src="site-data.js"></script>
+  <script src="render.js"></script>
   <script>
-    const data = loadSiteData();
-    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    function renderPage() {
+      const data = loadSiteData();
+      window.SITE = data;
+      injectMeta(data);
 
-    /* ---- header / hero ---- */
-    document.title = esc(data.meta.siteTitle);
-    document.getElementById("brandLogo").src = data.profile.logo;
-    document.getElementById("brandName").textContent = data.profile.name;
-    document.getElementById("brandId").textContent = data.profile.jobTitle || "";
-    document.getElementById("heroName").textContent = data.profile.name;
-    document.getElementById("heroRole").textContent = data.profile.jobTitle || "";
-    document.getElementById("heroAvail").textContent = data.profile.availability || "";
-    document.getElementById("heroSummary").textContent = data.profile.intro;
-    document.getElementById("introText").textContent = data.profile.intro;
-    const emailCta = document.getElementById("emailCta");
-    if (emailCta) emailCta.href = "mailto:" + (data.profile.email || "");
-    const li = document.getElementById("heroLinkedin");
-    if (li && data.profile.linkedinUrl) {
-      li.href = data.profile.linkedinUrl; li.style.display = "";
-    }
-    document.getElementById("heroPhoto").src = data.profile.photo || data.about.photo;
-    document.getElementById("strengthsList").innerHTML = (data.strengths || [])
-      .map(s => `<li>${esc(s)}</li>`).join("");
+      /* ---- header ---- */
+      document.getElementById("brandLogo").src = data.profile.logo;
+      document.getElementById("brandName").textContent = data.profile.name;
+      document.getElementById("brandId").textContent = data.profile.jobTitle || "";
 
-    /* ---- analytics (GoatCounter) ---- */
-    if (data.meta.analytics) {
-      const s = document.createElement("script");
-      s.src = "https://" + data.meta.analytics.replace(/^https?:\/\//, "") + "/count";
-      s.async = true;
-      document.body.appendChild(s);
-    }
+      /* ---- hero ---- */
+      document.getElementById("heroName").textContent = data.profile.name;
+      document.getElementById("heroRole").textContent = data.profile.jobTitle || "";
+      document.getElementById("heroAvail").textContent = data.profile.availability || "";
+      document.getElementById("heroSummary").textContent = data.profile.intro;
+      document.getElementById("introText").textContent = data.profile.intro;
+      document.getElementById("strengthsList").innerHTML = (data.strengths || [])
+        .map(s => `<li>${esc(s)}</li>`).join("");
+      const li = document.getElementById("heroLinkedin");
+      if (li) { li.href = data.profile.linkedinUrl || "#"; li.style.display = data.profile.linkedinUrl ? "" : "none"; }
+      document.querySelectorAll("#heroPhoto, #aboutPhoto, #aboutPhoto2").forEach(el => el.src = data.profile.photo);
+      const emailCta = document.getElementById("emailCta");
+      if (emailCta) emailCta.href = "mailto:" + (data.profile.email || "");
 
-    const heroSlider = document.getElementById("heroSlider");
-    const dotsWrap = document.getElementById("heroDots");
-    data.profile.heroSlides.forEach((src, i) => {
-      const f = document.createElement("figure");
-      f.style.backgroundImage = `url('${src}')`;
-      if (i === 0) f.classList.add("active");
-      heroSlider.insertBefore(f, dotsWrap);
-      const b = document.createElement("button");
-      b.type = "button";
-      if (i === 0) b.classList.add("on");
-      b.addEventListener("click", () => showSlide(i));
-      dotsWrap.appendChild(b);
-    });
-    let slideIdx = 0;
-    const slideFigs = heroSlider.querySelectorAll("figure");
-    const slideBtns = dotsWrap.querySelectorAll("button");
-    function showSlide(i) {
-      slideIdx = i;
-      slideFigs.forEach((f, j) => f.classList.toggle("active", j === i));
-      slideBtns.forEach((b, j) => b.classList.toggle("on", j === i));
-    }
-    let slideTimer = setInterval(() => showSlide((slideIdx + 1) % slideFigs.length), 5000);
-    heroSlider.addEventListener("mouseenter", () => clearInterval(slideTimer));
-    heroSlider.addEventListener("mouseleave", () => {
-      slideTimer = setInterval(() => showSlide((slideIdx + 1) % slideFigs.length), 5000);
-    });
-
-    /* ---- testimonials ---- */
-    document.getElementById("testimonials").innerHTML = data.testimonials.map(t => `
-      <div class="test">
-        <img src="${esc(t.photo)}" alt="${esc(t.name)}" onerror="this.style.display='none'">
-        <div><strong>${esc(t.name)}</strong><p>“${esc(t.text)}”</p></div>
-      </div>`).join("");
-
-    /* ---- courses & calendar ---- */
-    document.getElementById("coursesList").innerHTML = data.courses.map(c => `<li>${esc(c)}</li>`).join("");
-    document.getElementById("calendarBody").innerHTML = data.calendar.map(e =>
-      `<tr><td>${esc(e.date)}</td><td>${esc(e.activity)}</td></tr>`).join("");
-
-    /* ---- about ---- */
-    document.getElementById("aboutPhoto").src = data.about.photo;
-    document.getElementById("aboutPhoto2").src = data.about.photo;
-    document.getElementById("eduList").innerHTML = data.about.education.map(e =>
-      `<li><strong>${esc(e.level)}:</strong> ${esc(e.school)} — ${esc(e.year)}</li>`).join("");
-    document.getElementById("studentIdSmall").textContent = data.profile.studentId;
-    document.getElementById("eduList").innerHTML = data.about.education.map(e =>
-      `<li><strong>${esc(e.level)}:</strong> ${esc(e.school)} — ${esc(e.year)}</li>`).join("");
-    document.getElementById("semList").innerHTML = data.about.seminars.map(s =>
-      `<li>${esc(s.title)} — ${esc(s.place)} — ${esc(s.duration)} (${esc(s.year)})</li>`).join("");
-    document.getElementById("communityText").textContent = data.about.community;
-    document.getElementById("hobbiesText").innerHTML =
-      `Hobbies: ${esc(data.about.hobbies)} Aspiration: ${esc(data.about.aspiration)}`;
-
-    /* ---- experience timeline (internships + leadership) ---- */
-    const tlExp = data.about.experience.map(e => `
-      <div class="tl-item">
-        <div class="when">${esc(e.period)}<span class="tag">INTERNSHIP</span></div>
-        <div><h3>${esc(e.role)}</h3><p>${esc(e.detail)}</p></div>
-      </div>`).join("");
-    const tlLead = data.about.leadership.map(l => `
-      <div class="tl-item">
-        <div class="when">${esc(l.period)}<span class="tag">LEADERSHIP</span></div>
-        <div><h3>${esc(l.role)}</h3><p>${esc(l.period)}</p></div>
-      </div>`).join("");
-    const tlComm = data.about.community ? `
-      <div class="tl-item">
-        <div class="when">2022 — Present<span class="tag">COMMUNITY</span></div>
-        <div><h3>Volunteer &amp; Community Service</h3><p>${esc(data.about.community)}</p></div>
-      </div>` : "";
-    document.getElementById("expTimeline").innerHTML = tlExp + tlLead + tlComm;
-
-    /* ---- skills ---- */
-    document.getElementById("skillsGrid").innerHTML = data.skills.map(s => `
-      <div class="skill">
-        <div class="row"><span>${esc(s.name)}</span><span>${Number(s.level)}%</span></div>
-        <div class="bar"><i style="width:${Math.max(0, Math.min(100, Number(s.level) || 0))}%"></i></div>
-      </div>`).join("");
-
-    /* ---- projects ---- */
-    document.getElementById("projectsGrid").innerHTML = data.projects.map((p, i) => {
-      const cs = p.caseStudy || {};
-      const hasCase = cs.problem || cs.approach || cs.tech || cs.learnings;
-      return `
-      <article class="project">
-        <img src="${esc(p.image)}" alt="${esc(p.title)}" onerror="this.style.display='none'">
-        <div class="body">
-          <h3>${esc(p.title)}</h3>
-          <p>${esc(p.description)}</p>
-          <div class="project-actions">
-            ${hasCase ? `<a class="btn ghost small" href="project.html?id=${i}">Case study</a>` : ""}
-            ${p.link ? `<a class="btn ghost small" href="${esc(p.link)}" target="_blank" rel="noopener">Code</a>` : ""}
-            ${p.demo ? `<a class="btn ghost small" href="${esc(p.demo)}" target="_blank" rel="noopener">Live demo</a>` : ""}
-          </div>
-        </div>
-      </article>`;
-    }).join("");
-
-    /* ---- references ---- */
-    document.getElementById("refsGrid").innerHTML = data.references.map(r => `
-      <div class="ref">
-        <img src="${esc(r.photo)}" alt="${esc(r.name)}" onerror="this.style.display='none'">
-        <div><strong>${esc(r.name)}</strong>
-          <small>${esc(r.role)}<br>Phone: ${esc(r.phone)}<br>Email: ${esc(r.email)}</small>
-        </div>
-      </div>`).join("");
-
-    /* ---- gallery (auto-advancing per tile) ---- */
-    const galleryGrid = document.getElementById("galleryGrid");
-    data.gallery.forEach(group => {
-      const item = document.createElement("figure");
-      item.className = "gallery-item";
-      group.images.forEach((src, i) => {
-        const d = document.createElement("div");
-        d.className = "slide" + (i === 0 ? " on" : "");
-        d.style.backgroundImage = `url('${src}')`;
-        item.appendChild(d);
+      /* ---- hero slider (images with lazy loading) ---- */
+      const slider = document.getElementById("heroSlider");
+      slider.querySelectorAll("img").forEach(i => i.remove());
+      const dotsWrap = document.getElementById("heroDots");
+      dotsWrap.innerHTML = "";
+      let timers = window.__slideTimers || [];
+      timers.forEach(clearInterval); timers = [];
+      data.profile.heroSlides.forEach((src, i) => {
+        const im = document.createElement("img");
+        im.src = src; im.alt = "Portfolio photo " + (i + 1);
+        if (i > 0) im.loading = "lazy";
+        if (i === 0) im.classList.add("active");
+        slider.insertBefore(im, dotsWrap);
+        const b = document.createElement("button");
+        b.type = "button"; b.setAttribute("aria-label", "Show slide " + (i + 1));
+        if (i === 0) b.classList.add("on");
+        b.addEventListener("click", () => showSlide(i, true));
+        dotsWrap.appendChild(b);
       });
-      const cap = document.createElement("figcaption");
-      cap.textContent = group.caption;
-      item.appendChild(cap);
-      const slides = item.querySelectorAll(".slide");
-      let gi = 0;
-      setInterval(() => {
-        slides[gi].classList.remove("on");
-        gi = (gi + 1) % slides.length;
-        slides[gi].classList.add("on");
-      }, 3500);
-      galleryGrid.appendChild(item);
+      const figs = [...slider.querySelectorAll("img")];
+      const btns = [...dotsWrap.querySelectorAll("button")];
+      let idx = 0;
+      function showSlide(i, manual) {
+        idx = i;
+        figs.forEach((f, j) => f.classList.toggle("active", j === i));
+        btns.forEach((b, j) => b.classList.toggle("on", j === i));
+        if (manual) restart();
+      }
+      function restart() {
+        timers.forEach(clearInterval);
+        timers = [setInterval(() => showSlide((idx + 1) % figs.length), 5000)];
+        window.__slideTimers = timers;
+      }
+      restart();
+      slider.onmouseenter = () => timers.forEach(clearInterval);
+      slider.onmouseleave = restart;
+
+      /* ---- testimonials / courses / calendar ---- */
+      document.getElementById("testimonials").innerHTML = data.testimonials.map(t => `
+        <div class="test">
+          <img src="${esc(t.photo)}" alt="Photo of ${esc(t.name)}" loading="lazy" width="52" height="52" onerror="this.style.display='none'">
+          <div><strong>${esc(t.name)}</strong><p>“${esc(t.text)}”</p></div>
+        </div>`).join("");
+      document.getElementById("coursesList").innerHTML = data.courses.map(c => `<li>${esc(c)}</li>`).join("");
+      document.getElementById("calendarBody").innerHTML = data.calendar.map(e =>
+        `<tr><td>${esc(e.date)}</td><td>${esc(e.activity)}</td></tr>`).join("");
+
+      /* ---- about ---- */
+      document.getElementById("eduList").innerHTML = data.about.education.map(e =>
+        `<li><strong>${esc(e.level)}:</strong> ${esc(e.school)} — ${esc(e.year)}</li>`).join("");
+      document.getElementById("semList").innerHTML = data.about.seminars.map(s =>
+        `<li>${esc(s.title)} — ${esc(s.place)} — ${esc(s.duration)} (${esc(s.year)})</li>`).join("");
+      document.getElementById("communityText").textContent = data.about.community;
+      document.getElementById("hobbiesText").innerHTML =
+        `Hobbies: ${esc(data.about.hobbies)} Aspiration: ${esc(data.about.aspiration)}`;
+      document.getElementById("studentIdSmall").textContent = data.profile.studentId;
+
+      /* ---- experience ---- */
+      const tlExp = data.about.experience.map(e => `
+        <div class="tl-item">
+          <div class="when">${esc(e.period)}<span class="tag">INTERNSHIP</span></div>
+          <div><h3>${esc(e.role)}</h3><p>${esc(e.detail)}</p></div>
+        </div>`).join("");
+      const tlLead = data.about.leadership.map(l => `
+        <div class="tl-item">
+          <div class="when">${esc(l.period)}<span class="tag">LEADERSHIP</span></div>
+          <div><h3>${esc(l.role)}</h3><p>${esc(l.period)}</p></div>
+        </div>`).join("");
+      const tlComm = data.about.community ? `
+        <div class="tl-item">
+          <div class="when">2022 — Present<span class="tag">COMMUNITY</span></div>
+          <div><h3>Volunteer &amp; Community Service</h3><p>${esc(data.about.community)}</p></div>
+        </div>` : "";
+      document.getElementById("expTimeline").innerHTML = tlExp + tlLead + tlComm;
+
+      /* ---- skills ---- */
+      document.getElementById("skillsGrid").innerHTML = data.skills.map(s => `
+        <div class="skill">
+          <div class="row"><span>${esc(s.name)}</span><span>${Number(s.level)}%</span></div>
+          <div class="bar"><i style="width:${Math.max(0, Math.min(100, Number(s.level) || 0))}%"></i></div>
+        </div>`).join("");
+
+      /* ---- projects ---- */
+      document.getElementById("projectsGrid").innerHTML = data.projects.map((p, i) => {
+        return `
+        <article class="project">
+          <img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" loading="lazy" width="560" height="170" onerror="this.style.display='none'">
+          <div class="body">
+            <h3>${esc(p.title)}</h3>
+            <p>${esc(p.description)}</p>
+            <div class="project-actions">
+              ${hasCaseStudy(p) ? `<a class="btn ghost small" href="project.html?id=${i}">Case study</a>` : ""}
+              ${p.link ? `<a class="btn ghost small" href="${esc(p.link)}" target="_blank" rel="noopener">Code</a>` : ""}
+              ${p.demo ? `<a class="btn ghost small" href="${esc(p.demo)}" target="_blank" rel="noopener">Live demo</a>` : ""}
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+
+      /* ---- references ---- */
+      document.getElementById("refsGrid").innerHTML = data.references.map(r => `
+        <div class="ref">
+          <img src="${esc(r.photo)}" alt="Photo of ${esc(r.name)}" loading="lazy" width="56" height="56" onerror="this.style.display='none'">
+          <div><strong>${esc(r.name)}</strong>
+            <small>${esc(r.role)}<br>Phone: ${esc(r.phone)}<br>Email: ${esc(r.email)}</small>
+          </div>
+        </div>`).join("");
+
+      /* ---- gallery ---- */
+      const galleryGrid = document.getElementById("galleryGrid");
+      galleryGrid.innerHTML = "";
+      (window.__galTimers || []).forEach(clearInterval);
+      window.__galTimers = [];
+      data.gallery.forEach(group => {
+        const item = document.createElement("figure");
+        item.className = "gallery-item";
+        group.images.forEach((src, i) => {
+          const d = document.createElement("div");
+          d.className = "slide" + (i === 0 ? " on" : "");
+          d.style.backgroundImage = `url('${src}')`;
+          d.setAttribute("role", "img");
+          d.setAttribute("aria-label", (group.caption || "Gallery photo"));
+          item.appendChild(d);
+        });
+        const cap = document.createElement("figcaption");
+        cap.textContent = group.caption;
+        item.appendChild(cap);
+        const slides = item.querySelectorAll(".slide");
+        let gi = 0;
+        window.__galTimers.push(setInterval(() => {
+          slides[gi].classList.remove("on");
+          gi = (gi + 1) % slides.length;
+          slides[gi].classList.add("on");
+        }, 3500));
+        galleryGrid.appendChild(item);
+      });
+
+      /* ---- documents ---- */
+      document.getElementById("docsList").innerHTML = data.documents.map((d, i) => `
+        <div class="doc">
+          <div class="n">${i + 1}</div>
+          <div class="title">${esc(d.title)}</div>
+          <a href="${esc(d.file)}" target="_blank" rel="noopener" class="btn ghost small">View</a>
+        </div>`).join("");
+
+      /* ---- contact ---- */
+      document.getElementById("cdEmail").textContent = data.profile.email;
+      document.getElementById("cdPhone").textContent = data.profile.phone;
+      document.getElementById("cdLocation").textContent = data.profile.location;
+      const copyBtn = document.getElementById("copyEmail");
+      copyBtn.onclick = async () => {
+        try { await navigator.clipboard.writeText(data.profile.email); copyBtn.textContent = "Copied ✓"; setTimeout(() => copyBtn.textContent = "Copy", 1500); } catch (e) {}
+      };
+      const form = document.getElementById("contactForm");
+      form.onsubmit = async e => {
+        e.preventDefault();
+        const note = document.getElementById("formNote");
+        const f = e.target;
+        if (!f.reportValidity()) return;
+        const endpoint = (data.contact || {}).formEndpoint;
+        if (!endpoint) {
+          const body = `Name: ${f.name.value}\nEmail: ${f.email.value}\nPhone: ${f.phone.value}\n\n${f.message.value}`;
+          window.location.href = `mailto:${data.profile.email}?subject=${encodeURIComponent(f.subject.value)}&body=${encodeURIComponent(body)}`;
+          return;
+        }
+        note.className = "form-note";
+        note.textContent = "Sending…";
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Accept": "application/json", "Content-Type": "application/json" },
+            body: JSON.stringify({ name: f.name.value, subject: f.subject.value, email: f.email.value, phone: f.phone.value, message: f.message.value })
+          });
+          if (res.ok) {
+            note.className = "form-note ok";
+            note.textContent = "Thank you — your message has been sent. I'll reply shortly.";
+            f.reset();
+          } else {
+            note.className = "form-note err";
+            note.textContent = "Could not send the message. Please email me directly instead.";
+          }
+        } catch (err) {
+          note.className = "form-note err";
+          note.textContent = "Could not send. Please email me directly instead.";
+        }
+      };
+
+      /* ---- footer ---- */
+      document.getElementById("footName").textContent = data.profile.name;
+      document.getElementById("footName2").textContent = data.profile.name;
+      document.getElementById("footId").textContent = data.profile.jobTitle ? " — " + data.profile.jobTitle : "";
+      document.getElementById("footSub").textContent = "BTech Information Technology — Takoradi Technical University · Student ID: " + data.profile.studentId;
+      document.getElementById("year").textContent = new Date().getFullYear();
+      document.getElementById("socialsRow").innerHTML = socialsHTML(data);
+
+      /* ---- analytics (GoatCounter) ---- */
+      document.querySelectorAll('script[data-gc]').forEach(s => s.remove());
+      if (data.meta.analytics) {
+        const s = document.createElement("script");
+        s.src = "https://" + data.meta.analytics.replace(/^https?:\/\//, "").replace(/\/count$/, "") + "/count";
+        s.async = true; s.setAttribute("data-gc", "1");
+        document.body.appendChild(s);
+      }
+
+      /* ---- reveal-on-scroll (re)bind ---- */
+      const revealEls = document.querySelectorAll(".reveal:not(.in)");
+      if ("IntersectionObserver" in window) {
+        if (window.__revealIO) window.__revealIO.disconnect();
+        window.__revealIO = new IntersectionObserver(entries => {
+          entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); window.__revealIO.unobserve(en.target); } });
+        }, { threshold: 0.08 });
+        revealEls.forEach(el => window.__revealIO.observe(el));
+      } else revealEls.forEach(el => el.classList.add("in"));
+    }
+
+    /* ---- mobile menu ---- */
+    const menuBtn = document.getElementById("menuToggle");
+    const nav = document.getElementById("mainNav");
+    menuBtn.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     });
-
-    /* ---- documents ---- */
-    document.getElementById("docsList").innerHTML = data.documents.map((d, i) => `
-      <div class="doc">
-        <div class="n">${i + 1}</div>
-        <div class="title">${esc(d.title)}</div>
-        <a href="${esc(d.file)}" target="_blank" rel="noopener" class="btn ghost" style="padding:7px 14px;font-size:13px">View</a>
-      </div>`).join("");
-
-    /* ---- contact ---- */
-    document.getElementById("cdEmail").textContent = data.profile.email;
-    document.getElementById("cdPhone").textContent = data.profile.phone;
-    document.getElementById("cdLocation").textContent = data.profile.location;
-    document.getElementById("contactForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const f = e.target;
-      const body = `Name: ${f.name.value}\nEmail: ${f.email.value}\nPhone: ${f.phone.value}\n\n${f.message.value}`;
-      window.location.href = `mailto:${data.profile.email}?subject=${encodeURIComponent(f.subject.value)}&body=${encodeURIComponent(body)}`;
+    nav.addEventListener("click", e => {
+      if (e.target.tagName === "A") { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
     });
-
-    /* ---- footer ---- */
-    document.getElementById("footName").textContent = data.profile.name;
-    document.getElementById("footId").textContent = data.profile.jobTitle ? " — " + data.profile.jobTitle : "";
-    document.getElementById("footSub").textContent = "BTech Information Technology — Takoradi Technical University · Student ID: " + data.profile.studentId;
-    document.getElementById("year").textContent = new Date().getFullYear();
-    const soc = data.socials;
-    document.getElementById("socialsRow").innerHTML = `
-      <a href="${esc(soc.github)}" target="_blank" rel="noopener"><img src="${esc(soc.githubIcon)}" alt="GitHub">GitHub</a>
-      <a href="${esc(soc.linkedin)}" target="_blank" rel="noopener"><img src="${esc(soc.linkedinIcon)}" alt="LinkedIn">LinkedIn</a>
-      <a href="${esc(soc.x)}" target="_blank" rel="noopener"><img src="${esc(soc.xIcon)}" alt="X">X</a>
-      <a href="mailto:${esc(data.profile.email)}"><img src="${esc(soc.gmailIcon)}" alt="Gmail">Email</a>`;
 
     /* ---- active nav on scroll ---- */
-    const navLinks = document.querySelectorAll("#mainNav a");
-    const sections = [...navLinks].map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    const navLinks = [...document.querySelectorAll("#mainNav a")];
+    const sections = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
     window.addEventListener("scroll", () => {
       let cur = sections[0];
-      for (const s of sections) if (s.getBoundingClientRect().top <= 120) cur = s;
-      navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + cur.id));
+      for (const s of sections) if (s && s.getBoundingClientRect().top <= 120) cur = s;
+      navLinks.forEach(a => {
+        if (a.getAttribute("href") === "#" + cur.id) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+      document.getElementById("toTop").classList.toggle("show", window.scrollY > 600);
     }, { passive: true });
+    document.getElementById("toTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-    /* ---- reveal on scroll ---- */
-    const revealEls = document.querySelectorAll(".reveal");
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
-      }, { threshold: 0.08 });
-      revealEls.forEach(el => io.observe(el));
-    } else {
-      revealEls.forEach(el => el.classList.add("in"));
+    /* ---- boot + live cross-tab sync ---- */
+    renderPage();
+    syncAcrossTabs();
+
+    /* ---- service worker (offline + PWA) ---- */
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
     }
   </script>
 </body>
