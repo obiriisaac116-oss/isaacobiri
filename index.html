@@ -315,11 +315,39 @@
       .strengths { grid-template-columns: 1fr; }
       .tl-item { grid-template-columns: 1fr; gap: 6px; }
     }
+
+    /* ---- Item 11: print styles ---- */
+    @media print {
+      .site-header, .menu-toggle, .to-top, .install-banner, .pwa-toast,
+      .hero-ctas, .hero-slider .dots, .form-actions, .copy-btn,
+      footer.site-footer nav, .btn { display: none !important; }
+      body { background: #fff; color: #000; font-size: 12pt; }
+      .wrap { max-width: none; padding: 0; }
+      .hero { grid-template-columns: 1fr; }
+      .job-hero { box-shadow: none; border: none; padding: 0 0 16px; background: none; grid-template-columns: 1fr; }
+      .job-hero .headshot { display: none; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+      .tl-item, .project, .ref, .doc, .skill { break-inside: avoid; }
+      section { break-before: auto; }
+      .gallery-item, #gallery { display: none; }
+      a[href]::after { content: " (" attr(href) ")"; font-size: 10pt; color: #555; }
+      a[href^="#"]::after, a[href^="javascript"]::after { content: ""; }
+    }
   </style>
 </head>
 
 <body>
   <a class="skip-link" href="#home">Skip to main content</a>
+
+  <!-- Item 7: noscript fallback -->
+  <noscript>
+    <style>
+      .noscript-bar { background: #fef3c7; border-bottom: 2px solid #f59e0b; padding: 12px 20px; font-family: system-ui, sans-serif; font-size: 14px; color: #78350f; text-align: center; }
+    </style>
+    <div class="noscript-bar" role="alert">
+      ⚠️ JavaScript is required to display this portfolio. Please enable JavaScript in your browser settings.
+    </div>
+  </noscript>
 
   <header class="site-header">
     <div class="wrap header-inner">
@@ -491,6 +519,8 @@
         <div class="contact-grid">
           <form class="card" id="contactForm" novalidate>
             <div class="contact-form">
+              <!-- Item 10: honeypot — bots fill this, humans don't see it -->
+              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
               <label for="fName" class="sr-only">Your name</label>
               <input type="text" id="fName" name="name" placeholder="Your name" required autocomplete="name">
               <input type="text" name="subject" placeholder="Subject" required aria-label="Subject">
@@ -548,6 +578,21 @@
   <script src="site-data.js"></script>
   <script src="render.js"></script>
   <script>
+    /* ---- module-scope slider state (must be before renderPage) ---- */
+    let slideIdx = 0;
+    let slideFigs = [], slideBtns = [], slideTimers = [];
+
+    function showSlide(i, manual) {
+      slideIdx = i;
+      slideFigs.forEach((f, j) => f.classList.toggle("active", j === i));
+      slideBtns.forEach((b, j) => b.classList.toggle("on", j === i));
+      if (manual) restartSlider();
+    }
+    function restartSlider() {
+      slideTimers.forEach(clearInterval);
+      slideTimers = [setInterval(() => showSlide((slideIdx + 1) % (slideFigs.length || 1)), 5000)];
+    }
+
     function renderPage() {
       const data = loadSiteData();
       window.SITE = data;
@@ -577,8 +622,8 @@
       slider.querySelectorAll("img").forEach(i => i.remove());
       const dotsWrap = document.getElementById("heroDots");
       dotsWrap.innerHTML = "";
-      let timers = window.__slideTimers || [];
-      timers.forEach(clearInterval); timers = [];
+      /* Use module-scope slide vars so keyboard handler works */
+      slideTimers.forEach(clearInterval); slideTimers = [];
       data.profile.heroSlides.forEach((src, i) => {
         const im = document.createElement("img");
         im.src = src; im.alt = "Portfolio photo " + (i + 1);
@@ -591,23 +636,12 @@
         b.addEventListener("click", () => showSlide(i, true));
         dotsWrap.appendChild(b);
       });
-      const figs = [...slider.querySelectorAll("img")];
-      const btns = [...dotsWrap.querySelectorAll("button")];
-      let idx = 0;
-      function showSlide(i, manual) {
-        idx = i;
-        figs.forEach((f, j) => f.classList.toggle("active", j === i));
-        btns.forEach((b, j) => b.classList.toggle("on", j === i));
-        if (manual) restart();
-      }
-      function restart() {
-        timers.forEach(clearInterval);
-        timers = [setInterval(() => showSlide((idx + 1) % figs.length), 5000)];
-        window.__slideTimers = timers;
-      }
-      restart();
-      slider.onmouseenter = () => timers.forEach(clearInterval);
-      slider.onmouseleave = restart;
+      slideFigs = [...slider.querySelectorAll("img")];
+      slideBtns = [...dotsWrap.querySelectorAll("button")];
+      slideIdx = 0;
+      restartSlider();
+      slider.onmouseenter = () => slideTimers.forEach(clearInterval);
+      slider.onmouseleave = restartSlider;
 
       /* ---- testimonials / courses / calendar ---- */
       document.getElementById("testimonials").innerHTML = data.testimonials.map(t => `
@@ -733,6 +767,8 @@
         const note = document.getElementById("formNote");
         const f = e.target;
         if (!f.reportValidity()) return;
+        /* Item 10: honeypot check — if _gotcha is filled, silently ignore */
+        if (f._gotcha && f._gotcha.value) { note.className = "form-note ok"; note.textContent = "Thank you — your message has been sent."; f.reset(); return; }
         const endpoint = (data.contact || {}).formEndpoint;
         if (!endpoint) {
           const body = `Name: ${f.name.value}\nEmail: ${f.email.value}\nPhone: ${f.phone.value}\n\n${f.message.value}`;
@@ -859,8 +895,13 @@
       deferredPrompt = null;
     });
 
-    /* ---- boot + live cross-tab sync ---- */
-    renderPage();
+    /* ---- Item 9: keyboard slider control ---- */
+    document.addEventListener("keydown", e => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+      if (e.key === "ArrowLeft") showSlide((slideIdx - 1 + slideFigs.length) % slideFigs.length, true);
+      if (e.key === "ArrowRight") showSlide((slideIdx + 1) % slideFigs.length, true);
+    });
+
     syncAcrossTabs();
 
     /* ---- service worker (offline + PWA) ---- */

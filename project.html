@@ -122,6 +122,13 @@
       const cs = p.caseStudy || {};
       const PLACEHOLDER = "To be added — open the admin panel to write this section.";
 
+      /* Item 6 — OG/meta tags on project page */
+      injectMeta(data, {
+        pageTitle: p.title + " — Isaac Obiri",
+        pageDesc: p.description || "",
+        pageImage: p.image && !p.image.startsWith("data:") ? p.image : data.profile.photo,
+        pageUrl: data.meta.siteUrl ? data.meta.siteUrl.replace(/\/+$/, "") + "/project.html?id=" + id : ""
+      });
       document.title = p.title + " — Isaac Obiri";
 
       document.getElementById("pTitle").textContent = p.title;
@@ -167,6 +174,15 @@
 
     renderPage();
     syncAcrossTabs();
+
+    /* Item 9 — keyboard arrow key navigation between projects */
+    document.addEventListener("keydown", e => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const link = document.getElementById(e.key === "ArrowLeft" ? "prevProj" : "nextProj");
+        if (link && !link.classList.contains("disabled")) link.click();
+      }
+    });
   </script>
 </body>
 

@@ -4,4 +4,4 @@ Disallow: /admin.html
 Disallow: /documents/
 
 # Replace SITE_URL with your actual domain once hosted
-Sitemap: SITE_URL/sitemap.xml
+Sitemap: https://obiriisaac116-oss.github.io/isaacobiri/index.html/sitemap.xml

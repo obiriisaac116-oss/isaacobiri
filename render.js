@@ -1,36 +1,29 @@
 /* =====================================================
-   RENDER — shared rendering helpers used by every page
-   (index.html, cv.html, project.html, admin.html) so the
-   pages can never drift apart. Depends on site-data.js.
+   RENDER — shared rendering helpers used by every page.
+   Depends on site-data.js (loaded before this file).
    ===================================================== */
 
 /* HTML-escape any value — assigned to window so all pages can use it */
 function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
 }
 window.esc = esc;
 
 /* Absolute URL for a (possibly relative) asset, based on meta.siteUrl */
-function absUrl(path) {
+function absUrl(path, base) {
   if (!path) return "";
   if (/^https?:\/\//.test(path)) return path;
-  const base = (window.SITE && window.SITE.meta && window.SITE.meta.siteUrl || "").replace(/\/+$/, "");
-  return base ? base + "/" + String(path).replace(/^\.?\//, "") : path;
+  if (path.startsWith("data:")) return path; /* data URLs used as-is */
+  const b = (base || (window.SITE && window.SITE.meta && window.SITE.meta.siteUrl) || "").replace(/\/+$/, "");
+  return b ? b + "/" + String(path).replace(/^\.?\//, "") : path;
 }
 
 /* True if a project has any case-study content */
 function hasCaseStudy(p) {
   const cs = p.caseStudy || {};
   return !!(cs.problem || cs.approach || cs.tech || cs.learnings);
-}
-
-/* The one contact line used in headers/footers everywhere */
-function contactLine(d) {
-  return [
-    d.profile.email ? `<a href="mailto:${esc(d.profile.email)}">${esc(d.profile.email)}</a>` : "",
-    d.profile.phone ? esc(d.profile.phone) : "",
-    d.profile.location ? esc(d.profile.location) : ""
-  ].filter(Boolean).join(" · ");
 }
 
 /* Social icon links — identical markup on every page */
@@ -49,20 +42,28 @@ function skillChipsHTML(d) {
   return (d.skills || []).map(s => `<span class="chip">${esc(s.name)}</span>`).join("");
 }
 
-/* Name + role header block, same everywhere */
-function nameBlockHTML(d) {
-  return `<span class="nb-name">${esc(d.profile.name)}</span><span class="nb-role">${esc(d.profile.jobTitle || "")}</span>`;
-}
+/* ================================================================
+   SEO / OG META INJECTION
+   Idempotent — clears previously-injected tags before re-running.
+   Accepts an optional overrides object for per-page customisation:
+     { pageTitle, pageDesc, pageImage, pageUrl }
+   ================================================================ */
+function injectMeta(d, overrides) {
+  const ov = overrides || {};
 
-/* <head> SEO/OG meta tags injected dynamically from site data.
-   Idempotent — clears previously injected tags before re-running. */
-function injectMeta(d) {
-  /* Remove any tags we previously injected so re-renders don't duplicate */
-  document.querySelectorAll('[data-injected]').forEach(el => el.remove());
+  /* Remove any tags we previously injected */
+  document.querySelectorAll("[data-injected]").forEach(el => el.remove());
 
   const m = d.meta || {};
-  const title = `${d.profile.name}${d.profile.jobTitle ? " — " + d.profile.jobTitle : ""}`;
-  const desc = (d.profile.intro || "").slice(0, 160);
+  const defaultTitle = `${d.profile.name}${d.profile.jobTitle ? " — " + d.profile.jobTitle : ""}`;
+  const title    = ov.pageTitle || m.siteTitle || defaultTitle;
+  const desc     = (ov.pageDesc  || d.profile.intro || "").slice(0, 160);
+  const imageRaw = ov.pageImage  || d.profile.photo || "";
+  const pageUrl  = ov.pageUrl    || (m.siteUrl ? m.siteUrl.replace(/\/+$/, "") + "/" : "");
+  /* Don't use data: URLs for OG images — they're too large and won't work */
+  const ogImage  = imageRaw.startsWith("data:") ? "" : absUrl(imageRaw);
+
+  document.title = title;
 
   const add = (attr, key, val) => {
     if (!val) return;
@@ -73,61 +74,95 @@ function injectMeta(d) {
     document.head.appendChild(tag);
   };
 
-  document.title = m.siteTitle || title;
-  add("name", "description", desc);
-  add("property", "og:title", title);
-  add("property", "og:type", "website");
-  add("property", "og:description", desc);
-
-  const ogImg = absUrl(d.profile.photo);
-  if (m.siteUrl && ogImg) {
-    add("property", "og:url", m.siteUrl.replace(/\/+$/, "") + "/");
-    add("property", "og:image", ogImg);
-    add("name", "twitter:card", "summary_large_image");
-    add("name", "twitter:title", title);
+  add("name",     "description",       desc);
+  add("property", "og:title",          title);
+  add("property", "og:type",           ov.pageUrl ? "article" : "website");
+  add("property", "og:description",    desc);
+  if (pageUrl)  add("property", "og:url",   pageUrl);
+  if (ogImage)  add("property", "og:image", ogImage);
+  if (ogImage) {
+    add("name", "twitter:card",        "summary_large_image");
+    add("name", "twitter:title",       title);
     add("name", "twitter:description", desc);
-    add("name", "twitter:image", ogImg);
+    add("name", "twitter:image",       ogImage);
+  }
 
-    /* canonical — only one ever */
+  /* Canonical */
+  if (pageUrl) {
     const existing = document.querySelector('link[rel="canonical"][data-injected]');
     if (!existing) {
       const link = document.createElement("link");
       link.rel = "canonical";
-      link.href = m.siteUrl.replace(/\/+$/, "") + "/";
+      link.href = pageUrl;
       link.setAttribute("data-injected", "1");
       document.head.appendChild(link);
     } else {
-      existing.href = m.siteUrl.replace(/\/+$/, "") + "/";
+      existing.href = pageUrl;
     }
   }
 
-  /* JSON-LD — replace, never append a second one */
-  const existingLd = document.querySelector('script[type="application/ld+json"][data-injected]');
-  const ld = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: d.profile.name,
-    jobTitle: d.profile.jobTitle || undefined,
-    email: d.profile.email || undefined,
-    telephone: d.profile.phone || undefined,
-    address: d.profile.location ? { "@type": "PostalAddress", addressLocality: d.profile.location } : undefined,
-    alumniOf: { "@type": "CollegeOrUniversity", name: "Takoradi Technical University" },
-    url: m.siteUrl || undefined,
-    sameAs: [d.socials.github, d.socials.linkedin, d.socials.x].filter(Boolean)
-  };
-  if (existingLd) {
-    existingLd.textContent = JSON.stringify(ld);
-  } else {
-    const script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.setAttribute("data-injected", "1");
-    script.textContent = JSON.stringify(ld);
-    document.head.appendChild(script);
+  /* JSON-LD Person schema (index only — article schema elsewhere would need more data) */
+  if (!ov.pageUrl) {
+    const existingLd = document.querySelector('script[type="application/ld+json"][data-injected]');
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: d.profile.name,
+      jobTitle: d.profile.jobTitle || undefined,
+      email: d.profile.email || undefined,
+      telephone: d.profile.phone || undefined,
+      address: d.profile.location ? { "@type": "PostalAddress", addressLocality: d.profile.location } : undefined,
+      alumniOf: { "@type": "CollegeOrUniversity", name: "Takoradi Technical University" },
+      url: m.siteUrl || undefined,
+      sameAs: [d.socials.github, d.socials.linkedin, d.socials.x].filter(Boolean)
+    };
+    if (existingLd) {
+      existingLd.textContent = JSON.stringify(ld);
+    } else {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.setAttribute("data-injected", "1");
+      script.textContent = JSON.stringify(ld);
+      document.head.appendChild(script);
+    }
   }
 }
 
-/* Re-render hook: any page that defines window.renderPage gets
-   re-run when another tab saves admin changes (live cross-tab sync). */
+/* ================================================================
+   SITEMAP GENERATOR
+   Called by the Data & publish flow to produce a correct sitemap
+   with the real site URL instead of the SITE_URL placeholder.
+   ================================================================ */
+function generateSitemapXml(d) {
+  const base = (d.meta.siteUrl || "").replace(/\/+$/, "");
+  if (!base) return null;
+  const now = new Date().toISOString().slice(0, 10);
+  const urls = [
+    { loc: base + "/",             changefreq: "weekly",  priority: "1.0" },
+    { loc: base + "/cv.html",      changefreq: "weekly",  priority: "0.9" },
+    ...(d.projects || []).map((_, i) => ({
+      loc: base + "/project.html?id=" + i,
+      changefreq: "monthly", priority: "0.7"
+    }))
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    urls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${now}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`).join("\n") +
+    `\n</urlset>\n`;
+}
+
+/* ================================================================
+   ROBOTS.TXT GENERATOR
+   ================================================================ */
+function generateRobotsTxt(d) {
+  const base = (d.meta.siteUrl || "").replace(/\/+$/, "");
+  return `User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /documents/\n${base ? "\nSitemap: " + base + "/sitemap.xml\n" : ""}`;
+}
+
+/* ================================================================
+   CROSS-TAB SYNC
+   Any page that defines window.renderPage gets re-run when
+   another tab saves admin changes.
+   ================================================================ */
 function syncAcrossTabs() {
   window.addEventListener("storage", e => {
     if (e.key === "portfolio-content" && typeof window.renderPage === "function") {

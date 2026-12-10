@@ -90,6 +90,12 @@
       .sheet { margin: 0; max-width: none; box-shadow: none; padding: 20px; }
       .printbar { display: none; }
       a { color: inherit; }
+      /* Keep each entry together — no mid-entry page breaks */
+      .entry, .ref-entry, h2, header.cv-head { break-inside: avoid; }
+      /* Start major sections on a fresh area if near a page break */
+      h2 { break-before: auto; }
+      /* Ensure skills/strengths cols don't orphan */
+      .cols li, .chiprow .chip { break-inside: avoid; }
     }
     @media (max-width: 700px) {
       .sheet { padding: 24px 18px; margin: 0; }
@@ -151,6 +157,8 @@
     function renderPage() {
       const d = loadSiteData();
       window.SITE = d;
+      /* Item 6 — OG/meta tags on CV page */
+      injectMeta(d, { pageTitle: "CV — " + d.profile.name, pageUrl: d.meta.siteUrl ? d.meta.siteUrl.replace(/\/+$/, "") + "/cv.html" : "" });
       document.title = "CV — " + d.profile.name;
 
       document.getElementById("cvPhoto").src = d.profile.photo;

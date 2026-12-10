@@ -1,13 +1,15 @@
 /* =====================================================
    Service Worker — portfolio offline support & PWA
-   Cache-first for static assets; network-first for data
+   Cache-first for static assets; network-first for data;
+   navigation fallback so every page works offline.
    ===================================================== */
 
-const CACHE = "portfolio-v2";
+const CACHE = "portfolio-v3";
 const PRECACHE = [
   "./index.html",
   "./cv.html",
   "./project.html",
+  "./404.html",
   "./site-data.js",
   "./render.js",
   "./favicon.svg",
@@ -18,14 +20,16 @@ const PRECACHE = [
 
 self.addEventListener("install", e => {
   e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then(c => c.addAll(PRECACHE))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -33,23 +37,51 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
-  /* Only handle same-origin requests */
   if (url.origin !== location.origin) return;
-  /* Network-first for site-data (content updates must propagate) */
+
+  /* Network-first for site-data so content updates propagate immediately */
   if (url.pathname.endsWith("site-data.js")) {
     e.respondWith(
       fetch(e.request)
-        .then(r => { const c = r.clone(); caches.open(CACHE).then(ch => ch.put(e.request, c)); return r; })
+        .then(r => {
+          const clone = r.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
+          return r;
+        })
         .catch(() => caches.match(e.request))
     );
     return;
   }
-  /* Cache-first for everything else */
+
+  /* Navigation requests (HTML pages) — network first, fall back to cached
+     version of the same page, then fall back to index.html offline shell */
+  if (e.request.mode === "navigate") {
+    e.respondWith(
+      fetch(e.request)
+        .then(r => {
+          if (r.ok) {
+            const clone = r.clone();
+            caches.open(CACHE).then(c => c.put(e.request, clone));
+          }
+          return r;
+        })
+        .catch(() =>
+          caches.match(e.request)
+            .then(cached => cached || caches.match("./index.html"))
+        )
+    );
+    return;
+  }
+
+  /* Cache-first for all other assets (images, JS, CSS, fonts) */
   e.respondWith(
     caches.match(e.request).then(cached => {
       if (cached) return cached;
       return fetch(e.request).then(r => {
-        if (r.ok) { const c = r.clone(); caches.open(CACHE).then(ch => ch.put(e.request, c)); }
+        if (r.ok) {
+          const clone = r.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
+        }
         return r;
       });
     })

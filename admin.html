@@ -130,16 +130,19 @@
     .drop-zone .dz-icon { font-size: 36px; }
     .dz-progress { font-size: 13px; color: var(--accent); margin-top: 8px; min-height: 18px; }
 
-    /* media picker modal */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,.55);
-      z-index: 100; display: none; align-items: flex-end; justify-content: center;
+    /* media picker dialog (Items 12 & 13) */
+    dialog#mediaModal {
+      border: none; padding: 0; background: transparent;
+      width: 100%; max-width: 740px;
+      max-height: 90vh;
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      margin: 0;
     }
-    .modal-overlay.open { display: flex; }
+    dialog#mediaModal::backdrop { background: rgba(0,0,0,.55); }
+    dialog#mediaModal:not([open]) { display: none; }
     .modal-box {
-      background: #fff; border-radius: 20px 20px 0 0; width: 100%; max-width: 740px;
+      background: #fff; border-radius: 20px 20px 0 0; width: 100%;
       max-height: 90vh; display: flex; flex-direction: column; padding: 20px;
-      animation: slideUp .25s ease;
     }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
@@ -236,36 +239,34 @@
     </div>
   </div>
 
-  <!-- MEDIA PICKER MODAL -->
-  <div class="modal-overlay" id="mediaModal" role="dialog" aria-modal="true" aria-label="Media library">
+  <!-- MEDIA PICKER MODAL — Items 12 & 13: native <dialog>, focus trap, Escape closes -->
+  <dialog id="mediaModal" aria-label="Media library">
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="modalTitle">Choose media</h3>
-        <button class="close" onclick="closeModal()">✕ Close</button>
+        <button class="close" id="modalCloseBtn" onclick="closeModal()">✕ Close</button>
       </div>
       <div class="modal-tabs">
         <button id="mtabLib" class="on" onclick="showModalTab('library')">Library</button>
         <button id="mtabUp" onclick="showModalTab('upload')">Upload new</button>
       </div>
-      <div class="modal-body">
-        <!-- Library tab -->
+      <div class="modal-body" id="modalBody">
         <div id="mtabLibContent">
           <div class="media-library" id="modalLibGrid"></div>
           <p id="modalLibEmpty" style="color:var(--muted);font-size:14px;display:none">No media yet — upload something first.</p>
         </div>
-        <!-- Upload tab -->
         <div id="mtabUpContent" style="display:none">
           <div class="drop-zone" id="dropZone" onclick="document.getElementById('filePickerInput').click()" ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event)">
             <div class="dz-icon">📁</div>
             <strong>Click to choose or drag &amp; drop files here</strong>
-            <p>Images (JPG, PNG, WebP, GIF) are automatically converted to WebP for best performance.<br>PDFs are stored as-is.</p>
+            <p>Images (JPG, PNG, WebP, GIF) are automatically converted to WebP.<br>PDFs are stored as-is.</p>
             <input type="file" id="filePickerInput" multiple accept="image/*,.pdf" style="display:none" onchange="handleFiles(this.files)">
           </div>
           <div class="dz-progress" id="dzProgress"></div>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -379,19 +380,17 @@
       _pickerType = type || "image";
       _pickerCallback = callback;
       document.getElementById("modalTitle").textContent = type === "pdf" ? "Choose PDF document" : "Choose image";
-      document.getElementById("mediaModal").classList.add("open");
       document.getElementById("filePickerInput").accept = type === "pdf" ? ".pdf,application/pdf" : "image/*";
+      const dlg = document.getElementById("mediaModal");
+      dlg.showModal();
       showModalTab("library");
     }
 
     function closeModal() {
-      document.getElementById("mediaModal").classList.remove("open");
+      const dlg = document.getElementById("mediaModal");
+      dlg.close();
       _pickerCallback = null;
     }
-    /* Close on overlay click */
-    document.getElementById("mediaModal").addEventListener("click", e => {
-      if (e.target === e.currentTarget) closeModal();
-    });
 
     function showModalTab(tab) {
       document.getElementById("mtabLib").classList.toggle("on", tab === "library");
@@ -584,16 +583,31 @@
       const t = $id("toast"); t.textContent = msg; t.classList.add("show");
       setTimeout(() => t.classList.remove("show"), 2800);
     }
+    /* Item 3 & 4: track unsaved changes — exposed on window for testability */
+    window._unsaved = false;
+    function markDirty() { window._unsaved = true; }
+    function markClean() { window._unsaved = false; }
+
     function saveAll() {
-      saveSiteData(window.state);
-      toast("Saved. All open tabs will update automatically.");
+      /* Item 4: handle localStorage quota exceeded */
+      try {
+        saveSiteData(window.state);
+        markClean();
+        toast("Saved. All open tabs will update automatically.");
+      } catch (e) {
+        if (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED") {
+          toast("⚠️ Storage full — open Media Library and delete unused files, then try again.");
+        } else {
+          toast("Save failed: " + e.message);
+        }
+      }
     }
 
     function getP(path) { return path.split(".").reduce((o, k) => o?.[isNaN(+k) ? k : +k], window.state); }
     function setP(path, v) {
       const ks = path.split("."), last = ks.pop();
       const obj = ks.reduce((o, k) => o?.[isNaN(+k) ? k : +k], window.state);
-      if (obj !== undefined && obj !== null) obj[last] = v;
+      if (obj !== undefined && obj !== null) { obj[last] = v; markDirty(); }
     }
 
     /* ================================================================
@@ -864,7 +878,8 @@
         `<button class="${id === currentTab ? "on" : ""}" onclick="go('${id}')">${esc(label)}</button>`).join("");
     }
 
-    window.go = function (tab) {
+    window.go = function (tab, fromUser = false) {
+      if (fromUser) markDirty();
       currentTab = tab; renderSide();
       $id("pageHost").innerHTML =
         `<h2 class="page">${esc(TABS.find(t => t[0] === tab)[1])}</h2>` + ED[tab]();
@@ -876,10 +891,10 @@
        ================================================================ */
     function wire() {
       $id("pageHost").querySelectorAll("[data-bind-path]").forEach(el => {
-        el.addEventListener("input", () => setP(el.dataset.bindPath, el.value));
+        el.addEventListener("input", () => { setP(el.dataset.bindPath, el.value); markDirty(); });
       });
       $id("pageHost").querySelectorAll("[data-ta-path]").forEach(el => {
-        el.addEventListener("input", () => setP(el.dataset.taPath, el.value));
+        el.addEventListener("input", () => { setP(el.dataset.taPath, el.value); markDirty(); });
       });
       const coursesTA = $id("pageHost").querySelector("[data-courses]");
       if (coursesTA) coursesTA.addEventListener("input", () => {
@@ -919,30 +934,55 @@
       const token = $id("ghToken").value.trim();
       const status = $id("ghStatus");
       if (!user || !repo || !token) { status.style.color = "var(--danger)"; status.textContent = "Please fill in all three fields."; return; }
-      status.style.color = "var(--muted)"; status.textContent = "Getting current file SHA…";
-      const api = `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/contents/site-data.js`;
+      status.style.color = "var(--muted)"; status.textContent = "Getting current file SHAs…";
+      const base = `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/contents/`;
       const headers = { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
-      let fileSha = null;
-      try {
-        const r = await fetch(api, { headers });
-        if (r.status === 401) { status.style.color = "var(--danger)"; status.textContent = "Token rejected — check the token and repo permissions."; return; }
-        if (r.ok) { const j = await r.json(); fileSha = j.sha; }
-      } catch (e) { status.style.color = "var(--danger)"; status.textContent = "Network error: " + e.message; return; }
-      status.textContent = "Encoding…";
-      const content = btoa(unescape(encodeURIComponent(buildSiteDataJs())));
-      status.textContent = "Pushing…";
-      try {
-        const body = { message: "Update portfolio content via admin panel", content };
-        if (fileSha) body.sha = fileSha;
-        const r2 = await fetch(api, { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-        if (r2.ok) {
-          status.style.color = "var(--ok)";
-          status.textContent = "✓ Published. GitHub Pages will rebuild in ~30 seconds.";
-        } else {
-          const j = await r2.json();
-          status.style.color = "var(--danger)"; status.textContent = "GitHub error: " + (j.message || r2.status);
+
+      /* Helper: get existing SHA for a file (null if new) */
+      async function getFileSha(filename) {
+        try {
+          const r = await fetch(base + filename, { headers });
+          if (r.status === 401) throw new Error("token_rejected");
+          if (r.ok) { const j = await r.json(); return j.sha; }
+          return null;
+        } catch (e) {
+          if (e.message === "token_rejected") throw e;
+          return null;
         }
-      } catch (e) { status.style.color = "var(--danger)"; status.textContent = "Network error: " + e.message; }
+      }
+
+      /* Helper: push one file */
+      async function pushFile(filename, content, msg) {
+        const sha = await getFileSha(filename);
+        const body = { message: msg, content: btoa(unescape(encodeURIComponent(content))) };
+        if (sha) body.sha = sha;
+        const r = await fetch(base + filename, { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        if (!r.ok) { const j = await r.json(); throw new Error(j.message || r.status); }
+      }
+
+      try {
+        status.textContent = "Pushing site-data.js…";
+        await pushFile("site-data.js", buildSiteDataJs(), "Update portfolio content");
+
+        /* Item 1: push correct sitemap.xml and robots.txt */
+        const sitemap = generateSitemapXml(window.state);
+        if (sitemap) {
+          status.textContent = "Pushing sitemap.xml…";
+          await pushFile("sitemap.xml", sitemap, "Update sitemap");
+          status.textContent = "Pushing robots.txt…";
+          await pushFile("robots.txt", generateRobotsTxt(window.state), "Update robots.txt");
+        }
+
+        status.style.color = "var(--ok)";
+        status.textContent = "✓ Published. GitHub Pages will rebuild in ~30 seconds.";
+        markClean();
+      } catch (e) {
+        if (e.message === "token_rejected") {
+          status.style.color = "var(--danger)"; status.textContent = "Token rejected — check the token and repo permissions.";
+        } else {
+          status.style.color = "var(--danger)"; status.textContent = "Error: " + e.message;
+        }
+      }
     }
 
     function buildSiteDataJs() {
@@ -983,10 +1023,19 @@ function saveSiteData(data) {
     }
 
     function publishSiteData() {
+      /* site-data.js */
       const content = buildSiteDataJs();
-      const blob = new Blob([content], { type: "text/javascript" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "site-data.js"; a.click(); URL.revokeObjectURL(a.href);
-      toast("Downloaded. Replace site-data.js in the project folder.");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], { type: "text/javascript" })); a.download = "site-data.js"; a.click(); URL.revokeObjectURL(a.href);
+      /* Item 1: also download corrected sitemap.xml and robots.txt if siteUrl is set */
+      const sitemap = generateSitemapXml(window.state);
+      if (sitemap) {
+        const b = document.createElement("a"); b.href = URL.createObjectURL(new Blob([sitemap], { type: "application/xml" })); b.download = "sitemap.xml"; b.click(); URL.revokeObjectURL(b.href);
+        const c = document.createElement("a"); c.href = URL.createObjectURL(new Blob([generateRobotsTxt(window.state)], { type: "text/plain" })); c.download = "robots.txt"; c.click(); URL.revokeObjectURL(c.href);
+        toast("Downloaded site-data.js, sitemap.xml and robots.txt.");
+      } else {
+        toast("Downloaded site-data.js. Set a Site URL in Data & publish to also generate sitemap.xml.");
+      }
+      markClean();
     }
 
     function exportJSON() {
@@ -1053,6 +1102,10 @@ function saveSiteData(data) {
     function openApp() {
       $id("loginScreen").style.display = "none";
       $id("app").style.display = "block";
+      /* Item 3: warn on navigation away with unsaved changes */
+      window.addEventListener("beforeunload", e => {
+        if (window._unsaved) { e.preventDefault(); e.returnValue = "You have unsaved changes. Leave anyway?"; }
+      });
       go(currentTab);
     }
     window.openApp = openApp;
@@ -1062,6 +1115,27 @@ function saveSiteData(data) {
       if (sessionStorage.getItem("portfolio-admin-auth") === "1") openApp();
       else $id("loginScreen").style.display = "flex";
       $id("pwInput").addEventListener("keydown", e => { if (e.key === "Enter") tryLogin(); });
+
+      /* Items 12 & 13: dialog close on backdrop click + focus trap */
+      const dlg = document.getElementById("mediaModal");
+      dlg.addEventListener("click", e => {
+        const r = dlg.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeModal();
+      });
+      /* Native <dialog> handles Escape automatically — just clean up callback */
+      dlg.addEventListener("close", () => { _pickerCallback = null; });
+      /* Focus trap: keep Tab inside the open dialog */
+      dlg.addEventListener("keydown", e => {
+        if (e.key !== "Tab") return;
+        const focusable = [...dlg.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.offsetParent !== null);
+        if (!focusable.length) { e.preventDefault(); return; }
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      });
+
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         navigator.serviceWorker.register("sw.js").catch(() => {});
       }
