@@ -15,13 +15,13 @@
       --danger: #dc2626; --ok: #16a34a;
       --focus: 0 0 0 3px rgba(109,40,217,.35);
     }
-    * { box-sizing: border-box; margin: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; }
     :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
     body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
     a { color: var(--accent); text-decoration: none; }
-    .sr-only { position: absolute; left: -9999px; }
+    .sr-only { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-    /* login */
+    /* ── login ── */
     .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .login-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 34px; width: 100%; max-width: 390px; box-shadow: 0 10px 40px rgba(15,23,42,.1); }
     .login-box h1 { font-size: 20px; margin-bottom: 4px; }
@@ -30,28 +30,32 @@
     .login-box .msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
     .login-box .msg.err { color: var(--danger); }
 
-    /* app */
+    /* ── topbar ── */
     .topbar { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; gap: 10px; flex-wrap: wrap; }
     .topbar strong { font-size: 16px; }
     .topbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .live-badge { font-size: 11.5px; font-weight: 700; color: #fff; background: var(--ok); border-radius: 999px; padding: 2px 10px; display: none; }
     .live-badge.show { display: inline-block; }
 
-    .btn { display: inline-block; padding: 9px 16px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 700; font-size: 13.5px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; text-decoration: none; }
+    /* ── buttons ── */
+    .btn { display: inline-flex; align-items: center; gap: 5px; padding: 9px 16px; border-radius: 10px; border: 0; cursor: pointer; font-weight: 700; font-size: 13.5px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; text-decoration: none; white-space: nowrap; }
+    .btn:hover { filter: brightness(1.08); }
     .btn.ghost { background: #fff; color: var(--accent); border: 1px solid var(--border); }
     .btn.danger { background: #fff; color: var(--danger); border: 1px solid #fecaca; }
     .btn.small { padding: 5px 10px; font-size: 12.5px; }
     .btn.ok { background: linear-gradient(90deg, #16a34a, #0891b2); }
 
+    /* ── layout ── */
     .layout { display: grid; grid-template-columns: 215px 1fr; min-height: calc(100vh - 60px); }
     .side { border-right: 1px solid var(--border); padding: 14px; background: #fff; }
     .side button { display: block; width: 100%; text-align: left; padding: 9px 12px; margin-bottom: 3px; border: 0; background: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
     .side button:hover { background: #f1f5f9; }
     .side button.on { background: var(--accent); color: #fff; }
 
-    .content { padding: 24px 28px; max-width: 900px; }
+    .content { padding: 24px 28px; max-width: 920px; }
     h2.page { font-size: 21px; margin-bottom: 4px; }
 
+    /* ── cards / forms ── */
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
     .card h3 { font-size: 15px; margin-bottom: 12px; color: var(--accent); }
     .card p { font-size: 14px; color: #334155; }
@@ -61,9 +65,8 @@
     input[type=text], input[type=email], input[type=password], input[type=number], textarea, select {
       width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); font-size: 14px; font-family: inherit; background: #fbfcfe;
     }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
     textarea { min-height: 80px; resize: vertical; }
-    .imgrow { display: grid; grid-template-columns: 1fr 1fr 56px; gap: 8px; align-items: center; }
-    .imgrow .preview { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: #f1f5f9; }
 
     .list-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fbfcfe; }
     .list-item .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -72,38 +75,87 @@
     .cs-box { margin-top: 14px; padding: 14px; background: #f8f7ff; border: 1px solid #ddd6fe; border-radius: 10px; }
     .cs-box h4 { font-size: 13px; color: var(--accent); font-weight: 700; margin-bottom: 8px; letter-spacing: .4px; text-transform: uppercase; }
 
-    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff; font-size: 14px; padding: 12px 18px; border-radius: 10px; opacity: 0; transform: translateY(8px); transition: .25s; pointer-events: none; z-index: 99; }
-    .toast.show { opacity: 1; transform: none; }
+    /* ── media picker ── */
+    .media-picker { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .mp-preview {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; background: #fbfcfe; border-bottom: 1px solid var(--border);
+    }
+    .mp-preview img, .mp-preview .doc-icon {
+      width: 56px; height: 56px; border-radius: 8px; object-fit: cover;
+      border: 1px solid var(--border); background: #f1f5f9; flex: none;
+    }
+    .doc-icon { display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .mp-preview .mp-name { flex: 1; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mp-controls { display: flex; gap: 6px; padding: 8px 10px; background: #f8f9fb; }
+    .mp-controls .btn { font-size: 12px; padding: 5px 10px; }
 
-    .savebar { position: sticky; bottom: 0; background: rgba(246,247,251,.94); backdrop-filter: blur(8px); padding: 12px 0 20px; border-top: 1px solid var(--border); margin-top: 10px; display: flex; gap: 12px; align-items: center; }
-
-    @media (max-width: 780px) {
-      .layout { grid-template-columns: 1fr; }
-      .side {
-        display: flex; overflow-x: auto; overflow-y: hidden;
-        border-right: 0; border-bottom: 1px solid var(--border);
-        padding: 8px 10px; gap: 4px; -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-      .side::-webkit-scrollbar { display: none; }
-      .side button {
-        width: auto; white-space: nowrap; flex: none;
-        padding: 8px 14px; font-size: 13.5px;
-      }
-      .grid2 { grid-template-columns: 1fr; }
-      .imgrow { grid-template-columns: 1fr 56px; }
-      .content { padding: 14px 12px; }
-      h2.page { font-size: 18px; }
-      .topbar { padding: 10px 14px; }
-      .topbar strong { font-size: 14px; }
-      .btn { padding: 8px 12px; font-size: 13px; }
-      .savebar { padding: 10px 0 16px; gap: 8px; flex-wrap: wrap; }
-      .savebar span { font-size: 12px; }
-      .card { padding: 14px; }
-      .list-item { padding: 12px; }
+    /* ── media library grid ── */
+    .media-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .ml-item {
+      position: relative; border-radius: 10px; overflow: hidden;
+      border: 2px solid transparent; cursor: pointer; background: #0f172a;
+      aspect-ratio: 1; transition: border-color .15s;
+    }
+    .ml-item:hover { border-color: var(--accent-2); }
+    .ml-item.selected { border-color: var(--accent); }
+    .ml-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ml-item .doc-thumb {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px;
+      background: #f1f5f9; color: var(--muted); font-size: 12px; font-weight: 600; padding: 8px; text-align: center;
+    }
+    .ml-item .doc-thumb span { font-size: 28px; }
+    .ml-item .ml-del {
+      position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
+      background: rgba(220,38,38,.85); color: #fff; border: 0; border-radius: 50%;
+      font-size: 12px; cursor: pointer; display: none; align-items: center; justify-content: center;
+      line-height: 1;
+    }
+    .ml-item:hover .ml-del { display: flex; }
+    .ml-item .ml-name {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(0,0,0,.55); color: #fff; font-size: 10px; padding: 3px 5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* install banner in admin */
+    /* drop zone */
+    .drop-zone {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 28px 20px;
+      text-align: center; cursor: pointer; transition: border-color .2s, background .2s;
+    }
+    .drop-zone.over, .drop-zone:hover { border-color: var(--accent); background: #f5f3ff; }
+    .drop-zone p { font-size: 14px; color: var(--muted); margin-top: 8px; }
+    .drop-zone strong { color: var(--ink); }
+    .drop-zone .dz-icon { font-size: 36px; }
+    .dz-progress { font-size: 13px; color: var(--accent); margin-top: 8px; min-height: 18px; }
+
+    /* media picker modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.55);
+      z-index: 100; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 20px 20px 0 0; width: 100%; max-width: 740px;
+      max-height: 90vh; display: flex; flex-direction: column; padding: 20px;
+      animation: slideUp .25s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { font-size: 17px; }
+    .modal-head .close { background: #f1f5f9; border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 14px; font-weight: 700; }
+    .modal-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .modal-tabs button { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .modal-tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .modal-body { overflow-y: auto; flex: 1; }
+
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff; font-size: 14px; padding: 12px 18px; border-radius: 10px; opacity: 0; transform: translateY(8px); transition: .25s; pointer-events: none; z-index: 200; }
+    .toast.show { opacity: 1; transform: none; }
+
+    .savebar { position: sticky; bottom: 0; background: rgba(246,247,251,.94); backdrop-filter: blur(8px); padding: 12px 0 20px; border-top: 1px solid var(--border); margin-top: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    /* install banner */
     .install-banner {
       display: none; align-items: center; gap: 12px;
       background: #f8f7ff; border: 1px solid #ddd6fe; border-radius: 12px;
@@ -113,24 +165,36 @@
     .install-banner .ib-text strong { display: block; font-size: 14px; }
     .install-banner .ib-text span { font-size: 12.5px; color: var(--muted); }
     .install-banner .ib-btns { display: flex; gap: 8px; margin-left: auto; }
-    .install-banner .ib-install {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      color: #fff; border: 0; border-radius: 8px; padding: 7px 14px;
-      font: 700 13px inherit; cursor: pointer;
-    }
-    .install-banner .ib-dismiss {
-      background: transparent; color: var(--muted); border: 1px solid var(--border);
-      border-radius: 8px; padding: 7px 10px; font: 600 13px inherit; cursor: pointer;
+    .install-banner .ib-install { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; font: 700 13px inherit; cursor: pointer; }
+    .install-banner .ib-dismiss { background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font: 600 13px inherit; cursor: pointer; }
+
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { display: flex; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid var(--border); padding: 8px 10px; gap: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .side::-webkit-scrollbar { display: none; }
+      .side button { width: auto; white-space: nowrap; flex: none; padding: 8px 14px; font-size: 13.5px; }
+      .grid2 { grid-template-columns: 1fr; }
+      .content { padding: 14px 12px; }
+      h2.page { font-size: 18px; }
+      .topbar { padding: 10px 14px; }
+      .topbar strong { font-size: 14px; }
+      .btn { padding: 8px 12px; font-size: 13px; }
+      .savebar { padding: 10px 0 16px; }
+      .card { padding: 14px; }
+      .list-item { padding: 12px; }
+      .modal-box { max-height: 95vh; border-radius: 20px 20px 0 0; }
+      .media-library { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
     }
   </style>
 </head>
 
 <body>
 
+  <!-- LOGIN -->
   <div class="login-screen" id="loginScreen" style="display:none">
     <div class="login-box" role="main">
       <h1>Portfolio Admin</h1>
-      <p class="hint">Enter the admin password to manage the site content.<br>Default: <code>admin123</code> — change it after first login.</p>
+      <p class="hint">Enter the admin password to manage your portfolio.<br>Default: <code>admin123</code> — change it after first login.</p>
       <label class="sr-only" for="pwInput">Password</label>
       <input type="password" id="pwInput" placeholder="Password" autocomplete="current-password">
       <button class="btn" style="width:100%" onclick="tryLogin()">Sign in</button>
@@ -139,6 +203,7 @@
     </div>
   </div>
 
+  <!-- APP -->
   <div id="app" style="display:none">
     <div class="topbar" role="banner">
       <div style="display:flex;align-items:center;gap:10px">
@@ -154,13 +219,9 @@
     <div class="layout">
       <nav class="side" id="sideNav" aria-label="Admin sections"></nav>
       <div class="content" role="main">
-        <!-- PWA install prompt (shown when installable) -->
         <div class="install-banner" id="adminInstallBanner">
           <div>📲</div>
-          <div class="ib-text">
-            <strong>Add to home screen</strong>
-            <span>Install for quick phone access</span>
-          </div>
+          <div class="ib-text"><strong>Add to home screen</strong><span>Install for quick phone access</span></div>
           <div class="ib-btns">
             <button class="ib-install" id="adminInstallBtn">Install</button>
             <button class="ib-dismiss" id="adminDismissBtn" aria-label="Dismiss">✕</button>
@@ -169,7 +230,38 @@
         <div id="pageHost"></div>
         <div class="savebar">
           <button class="btn" onclick="saveAll()">Save changes</button>
-          <span style="font-size:13px;color:var(--muted)">Use <strong>Data &amp; publish</strong> → <em>Download site-data.js</em> to make edits permanent.</span>
+          <span style="font-size:13px;color:var(--muted)">Use <strong>Data &amp; publish</strong> → <em>Publish to GitHub</em> to push live.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDIA PICKER MODAL -->
+  <div class="modal-overlay" id="mediaModal" role="dialog" aria-modal="true" aria-label="Media library">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Choose media</h3>
+        <button class="close" onclick="closeModal()">✕ Close</button>
+      </div>
+      <div class="modal-tabs">
+        <button id="mtabLib" class="on" onclick="showModalTab('library')">Library</button>
+        <button id="mtabUp" onclick="showModalTab('upload')">Upload new</button>
+      </div>
+      <div class="modal-body">
+        <!-- Library tab -->
+        <div id="mtabLibContent">
+          <div class="media-library" id="modalLibGrid"></div>
+          <p id="modalLibEmpty" style="color:var(--muted);font-size:14px;display:none">No media yet — upload something first.</p>
+        </div>
+        <!-- Upload tab -->
+        <div id="mtabUpContent" style="display:none">
+          <div class="drop-zone" id="dropZone" onclick="document.getElementById('filePickerInput').click()" ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event)">
+            <div class="dz-icon">📁</div>
+            <strong>Click to choose or drag &amp; drop files here</strong>
+            <p>Images (JPG, PNG, WebP, GIF) are automatically converted to WebP for best performance.<br>PDFs are stored as-is.</p>
+            <input type="file" id="filePickerInput" multiple accept="image/*,.pdf" style="display:none" onchange="handleFiles(this.files)">
+          </div>
+          <div class="dz-progress" id="dzProgress"></div>
         </div>
       </div>
     </div>
@@ -180,7 +272,290 @@
   <script src="site-data.js"></script>
   <script src="render.js"></script>
   <script>
-    /* ===== auth ===== */
+    /* ================================================================
+       MEDIA STORE
+       All uploaded files are stored in localStorage as data URLs under
+       the key "portfolio-media". Each entry: { key, name, type, url }
+       key = "media/<timestamp>-<safename>"
+       type = "image" | "pdf"
+       ================================================================ */
+    const MEDIA_KEY = "portfolio-media";
+
+    function loadMedia() {
+      try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); }
+      catch (e) { return []; }
+    }
+    function saveMedia(list) { localStorage.setItem(MEDIA_KEY, JSON.stringify(list)); }
+
+    function addMediaItem(item) {
+      const list = loadMedia();
+      list.push(item);
+      saveMedia(list);
+    }
+
+    function deleteMediaItem(key) {
+      saveMedia(loadMedia().filter(m => m.key !== key));
+    }
+
+    /* Convert an image File to a WebP data URL via Canvas */
+    function fileToWebP(file, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          /* Cap at 1600px wide to keep storage reasonable */
+          const MAX = 1600;
+          let { naturalWidth: w, naturalHeight: h } = img;
+          if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const webp = canvas.toDataURL("image/webp", quality);
+          /* Canvas falls back to PNG on some iOS — accept either */
+          resolve(webp);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not load image")); };
+        img.src = url;
+      });
+    }
+
+    /* Read a PDF as a data URL */
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function handleFiles(files) {
+      const prog = document.getElementById("dzProgress");
+      let done = 0;
+      for (const file of files) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const key = "media/" + Date.now() + "-" + safeName;
+        prog.textContent = `Converting ${file.name}…`;
+        try {
+          let url, type;
+          if (file.type === "application/pdf") {
+            url = await fileToDataUrl(file);
+            type = "pdf";
+          } else if (file.type.startsWith("image/")) {
+            url = await fileToWebP(file);
+            type = "image";
+          } else {
+            prog.textContent = `Skipped ${file.name} (unsupported type)`;
+            continue;
+          }
+          addMediaItem({ key, name: safeName, type, url });
+          done++;
+          prog.textContent = `Uploaded ${done} of ${files.length}: ${file.name}`;
+        } catch (err) {
+          prog.textContent = `Error on ${file.name}: ${err.message}`;
+        }
+      }
+      prog.textContent = done > 0 ? `✓ ${done} file${done > 1 ? "s" : ""} uploaded. Click Library to pick.` : prog.textContent;
+      if (document.getElementById("modalLibGrid")) renderModalLibrary();
+      /* Scroll to show library tab */
+      if (done > 0) showModalTab("library");
+    }
+
+    /* Drag-and-drop helpers */
+    function dzOver(e) { e.preventDefault(); e.currentTarget.classList.add("over"); }
+    function dzLeave(e) { e.currentTarget.classList.remove("over"); }
+    function dzDrop(e) { e.preventDefault(); e.currentTarget.classList.remove("over"); handleFiles(e.dataTransfer.files); }
+
+    /* ================================================================
+       MEDIA PICKER MODAL
+       ================================================================ */
+    let _pickerCallback = null; /* function(url) called when user picks */
+    let _pickerType = "image";  /* "image" | "pdf" */
+    window._getPickerCallback = () => _pickerCallback;
+    window._setPickerCallback = (fn) => { _pickerCallback = fn; };
+
+    function openMediaPicker(type, callback) {
+      _pickerType = type || "image";
+      _pickerCallback = callback;
+      document.getElementById("modalTitle").textContent = type === "pdf" ? "Choose PDF document" : "Choose image";
+      document.getElementById("mediaModal").classList.add("open");
+      document.getElementById("filePickerInput").accept = type === "pdf" ? ".pdf,application/pdf" : "image/*";
+      showModalTab("library");
+    }
+
+    function closeModal() {
+      document.getElementById("mediaModal").classList.remove("open");
+      _pickerCallback = null;
+    }
+    /* Close on overlay click */
+    document.getElementById("mediaModal").addEventListener("click", e => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    function showModalTab(tab) {
+      document.getElementById("mtabLib").classList.toggle("on", tab === "library");
+      document.getElementById("mtabUp").classList.toggle("on", tab === "upload");
+      document.getElementById("mtabLibContent").style.display = tab === "library" ? "" : "none";
+      document.getElementById("mtabUpContent").style.display = tab === "upload" ? "" : "none";
+      if (tab === "library") renderModalLibrary();
+    }
+
+    function renderModalLibrary() {
+      const all = loadMedia();
+      const items = _pickerType === "pdf" ? all.filter(m => m.type === "pdf") : all.filter(m => m.type === "image");
+      const grid = document.getElementById("modalLibGrid");
+      const empty = document.getElementById("modalLibEmpty");
+      grid.innerHTML = "";
+      empty.style.display = items.length ? "none" : "block";
+      items.forEach(m => {
+        const el = document.createElement("div");
+        el.className = "ml-item";
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("aria-label", m.name);
+        if (m.type === "image") {
+          el.innerHTML = `<img src="${m.url}" alt="${esc(m.name)}" loading="lazy">`;
+        } else {
+          el.innerHTML = `<div class="doc-thumb"><span>📄</span>${esc(m.name.slice(0, 20))}</div>`;
+        }
+        el.innerHTML += `<button class="ml-del" onclick="event.stopPropagation(); confirmDeleteMedia('${m.key}')" aria-label="Delete ${esc(m.name)}">✕</button>`;
+        el.innerHTML += `<div class="ml-name">${esc(m.name)}</div>`;
+        const pick = () => {
+          closeModal();
+          if (_pickerCallback) _pickerCallback(m.url, m.name, m.key);
+        };
+        el.addEventListener("click", pick);
+        el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+        grid.appendChild(el);
+      });
+    }
+
+    function confirmDeleteMedia(key) {
+      if (!confirm("Delete this file from the media library? Content that uses it will show a broken image.")) return;
+      deleteMediaItem(key);
+      renderModalLibrary();
+      toast("File deleted from library.");
+    }
+
+    /* ================================================================
+       MEDIA PICKER FIELD BUILDER
+       Replaces the old fImg/fDoc — renders a compact picker row.
+       ================================================================ */
+    function fMedia(label, path, type = "image") {
+      const cur = getP(path) ?? "";
+      const isData = cur.startsWith("data:");
+      const isImg = type === "image";
+      const preview = isImg
+        ? `<img src="${esc(cur)}" alt="" style="width:56px;height:56px;border-radius:8px;object-fit:cover;border:1px solid var(--border);background:#f1f5f9;flex:none" onerror="this.style.opacity=.2" loading="lazy">`
+        : `<div class="doc-icon">${cur ? "📄" : "📄"}</div>`;
+      const name = isData ? (cur.slice(0, 30) + "…") : (cur.split("/").pop() || "None");
+      return `
+      <label class="f">${esc(label)}</label>
+      <div class="media-picker" data-mp-path="${esc(path)}" data-mp-type="${type}">
+        <div class="mp-preview">
+          <div class="mp-img-wrap">${preview}</div>
+          <span class="mp-name">${esc(name)}</span>
+        </div>
+        <div class="mp-controls">
+          <button type="button" class="btn small" onclick="mpPickExisting('${esc(path)}','${type}')">
+            🖼 Choose from library
+          </button>
+          <label class="btn ghost small" style="cursor:pointer">
+            ⬆ Upload new
+            <input type="file" accept="${type === "pdf" ? ".pdf,application/pdf" : "image/*"}" style="display:none" onchange="mpUploadDirect('${esc(path)}','${type}',this)">
+          </label>
+          ${cur ? `<button type="button" class="btn danger small" onclick="mpClear('${esc(path)}','${type}')">✕ Clear</button>` : ""}
+        </div>
+      </div>`;
+    }
+
+    /* Pick from existing library */
+    function mpPickExisting(path, type) {
+      openMediaPicker(type, (url, name) => {
+        setP(path, url);
+        refreshPicker(path);
+        go(currentTab);
+      });
+    }
+
+    /* Upload a file directly from an inline upload button */
+    async function mpUploadDirect(path, type, input) {
+      const file = input.files[0]; if (!file) return;
+      toast("Uploading…");
+      try {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const key = "media/" + Date.now() + "-" + safeName;
+        let url;
+        if (type === "pdf" || file.type === "application/pdf") {
+          url = await fileToDataUrl(file);
+          addMediaItem({ key, name: safeName, type: "pdf", url });
+        } else {
+          url = await fileToWebP(file);
+          addMediaItem({ key, name: safeName, type: "image", url });
+        }
+        setP(path, url);
+        toast("Uploaded. Saving…");
+        go(currentTab);
+      } catch (err) {
+        toast("Upload failed: " + err.message);
+      }
+    }
+
+    function mpClear(path, type) {
+      setP(path, "");
+      go(currentTab);
+    }
+
+    /* ================================================================
+       MEDIA LIBRARY TAB (standalone page)
+       ================================================================ */
+    function edMedia() {
+      const all = loadMedia();
+      const imgs = all.filter(m => m.type === "image");
+      const pdfs = all.filter(m => m.type === "pdf");
+
+      const renderGrid = (items, type) => items.length === 0
+        ? `<p style="color:var(--muted);font-size:14px">No ${type}s yet.</p>`
+        : `<div class="media-library">${items.map(m => `
+            <div class="ml-item" title="${esc(m.name)}">
+              ${m.type === "image"
+                ? `<img src="${m.url}" alt="${esc(m.name)}" loading="lazy">`
+                : `<div class="doc-thumb"><span>📄</span>${esc(m.name.slice(0, 20))}</div>`}
+              <button class="ml-del" onclick="confirmDeleteMedia('${m.key}')" aria-label="Delete ${esc(m.name)}">✕</button>
+              <div class="ml-name">${esc(m.name)}</div>
+            </div>`).join("")}</div>`;
+
+      return `
+        <div class="card">
+          <h3>Upload images &amp; documents</h3>
+          <p style="margin-bottom:14px">Images are automatically converted to WebP and stored in this browser. PDFs are stored as-is. All uploaded files are available in every picker across the admin panel.</p>
+          <div class="drop-zone" id="libDropZone" onclick="document.getElementById('libFileInput').click()" ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event)">
+            <div class="dz-icon">📁</div>
+            <strong>Click to upload or drag &amp; drop files here</strong>
+            <p>Accepts: JPG, PNG, WebP, GIF, PDF</p>
+            <input type="file" id="libFileInput" multiple accept="image/*,.pdf" style="display:none" onchange="handleFiles(this.files).then(()=>go('media'))">
+          </div>
+          <div class="dz-progress" id="dzProgress" style="margin-top:8px"></div>
+        </div>
+        <div class="card">
+          <h3>Images (${imgs.length})</h3>
+          ${renderGrid(imgs, "image")}
+        </div>
+        <div class="card">
+          <h3>Documents / PDFs (${pdfs.length})</h3>
+          ${renderGrid(pdfs, "pdf")}
+        </div>
+        <div class="card" style="border-color:#fef3c7">
+          <h3>⚠️ Storage note</h3>
+          <p>Files are stored in your browser's localStorage (up to ~5 MB on most browsers). For a large portfolio with many photos, use <strong>Data &amp; publish → Publish to GitHub</strong> to push your files to your repo where storage is unlimited. When you publish, all data-URL paths are baked into <code>site-data.js</code> automatically.</p>
+          <p style="margin-top:8px">You can also use external image URLs (paste them in any picker's text field). For PDF documents hosted elsewhere, paste the full URL as the file path in the Documents tab.</p>
+        </div>`;
+    }
+
+    /* ================================================================
+       AUTH
+       ================================================================ */
     const PW_KEY = "portfolio-admin-pw";
     async function sha(s) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -198,29 +573,32 @@
     }
     function logout() { sessionStorage.removeItem("portfolio-admin-auth"); location.reload(); }
 
-    /* ===== state ===== */
+    /* ================================================================
+       STATE
+       ================================================================ */
     window.state = loadSiteData();
     let currentTab = "profile";
     const $id = i => document.getElementById(i);
 
     function toast(msg) {
       const t = $id("toast"); t.textContent = msg; t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
+      setTimeout(() => t.classList.remove("show"), 2800);
     }
     function saveAll() {
       saveSiteData(window.state);
       toast("Saved. All open tabs will update automatically.");
     }
 
-    /* getP / setP — dot-path access into window.state */
     function getP(path) { return path.split(".").reduce((o, k) => o?.[isNaN(+k) ? k : +k], window.state); }
     function setP(path, v) {
       const ks = path.split("."), last = ks.pop();
       const obj = ks.reduce((o, k) => o?.[isNaN(+k) ? k : +k], window.state);
-      if (obj) obj[last] = v;
+      if (obj !== undefined && obj !== null) obj[last] = v;
     }
 
-    /* ===== field builders ===== */
+    /* ================================================================
+       FIELD BUILDERS
+       ================================================================ */
     const fText = (label, path, ph = "") => `
       <label class="f">${esc(label)}</label>
       <input type="text" value="${esc(getP(path) ?? "")}" placeholder="${esc(ph)}" data-bind-path="${esc(path)}">`;
@@ -229,19 +607,9 @@
       <label class="f">${esc(label)}</label>
       <textarea data-ta-path="${esc(path)}">${esc(getP(path) ?? "")}</textarea>`;
 
-    const fImg = (label, path) => {
-      const cur = getP(path) ?? "";
-      return `
-      <label class="f">${esc(label)}</label>
-      <div class="imgrow">
-        <select data-imgsel-path="${esc(path)}">
-          ${IMAGE_LIBRARY.map(x => `<option value="${esc(x)}" ${x === cur ? "selected" : ""}>${esc(x.split("/").pop())}</option>`).join("")}
-          <option value="__custom" ${cur && !IMAGE_LIBRARY.includes(cur) ? "selected" : ""}>Custom path…</option>
-        </select>
-        <input type="text" value="${esc(cur)}" data-bind-path="${esc(path)}" placeholder="images/opt/photo.webp">
-        <img class="preview" src="${esc(cur)}" onerror="this.style.opacity=.2" loading="lazy">
-      </div>`;
-    };
+    /* fImg and fDoc now use the full media picker */
+    const fImg = (label, path) => fMedia(label, path, "image");
+    const fDoc = (label, path) => fMedia(label, path, "pdf");
 
     const itemHead = (label, i, path) => {
       const tab = path.split(".")[0];
@@ -252,7 +620,9 @@
 
     const addBtn = (fn, label) => `<button class="btn ghost" style="margin-top:4px" onclick="${fn}">+ ${esc(label)}</button>`;
 
-    /* ===== editors ===== */
+    /* ================================================================
+       EDITORS
+       ================================================================ */
     const ED = {
       profile: () => `
         <div class="card">
@@ -281,18 +651,16 @@
         <div class="card">
           <h3>Hero slider images</h3>
           <div id="heroList"></div>
-          ${addBtn("window.state.profile.heroSlides.push(IMAGE_LIBRARY[0]); go('profile')", "Add slide")}
+          ${addBtn("window.state.profile.heroSlides.push(''); go('profile')", "Add slide")}
         </div>`,
 
       about: () => `
-        <div class="card"><h3>About photo (unified with hero headshot)</h3>${fImg("Photo", "profile.photo")}</div>
+        <div class="card"><h3>About photo (same as hero headshot)</h3>${fImg("Photo", "profile.photo")}</div>
         <div class="card"><h3>Education</h3>
           ${window.state.about.education.map((e, i) => `
             <div class="list-item">${itemHead("Entry", i, "about.education")}
-              <div class="grid2">
-                ${fText("Level", `about.education.${i}.level`)}
-                ${fText("School", `about.education.${i}.school`)}
-              </div>${fText("Year", `about.education.${i}.year`)}
+              <div class="grid2">${fText("Level", `about.education.${i}.level`)}${fText("School", `about.education.${i}.school`)}</div>
+              ${fText("Year", `about.education.${i}.year`)}
             </div>`).join("")}
           ${addBtn("window.state.about.education.push({level:'',school:'',year:''}); go('about')", "Add entry")}
         </div>
@@ -350,7 +718,7 @@
               ${fTA("What I learned", `projects.${i}.caseStudy.learnings`)}
             </div>
           </div>`).join("")
-        + addBtn("window.state.projects.push({title:'',image:IMAGE_LIBRARY[0],description:'',link:'',demo:'',caseStudy:{problem:'',approach:'',tech:'',learnings:''}}); go('projects')", "Add project"),
+        + addBtn("window.state.projects.push({title:'',image:'',description:'',link:'',demo:'',caseStudy:{problem:'',approach:'',tech:'',learnings:''}}); go('projects')", "Add project"),
 
       courses: () => `
         <div class="card"><h3>Courses (one per line)</h3>
@@ -371,7 +739,7 @@
             ${fImg("Photo", `testimonials.${i}.photo`)}
             ${fTA("Quote", `testimonials.${i}.text`)}
           </div>`).join("")
-        + addBtn("window.state.testimonials.push({name:'',photo:IMAGE_LIBRARY[0],text:''}); go('testimonials')", "Add testimonial"),
+        + addBtn("window.state.testimonials.push({name:'',photo:'',text:''}); go('testimonials')", "Add testimonial"),
 
       references: () =>
         window.state.references.map((r, i) => `
@@ -381,7 +749,7 @@
             ${fText("Email", `references.${i}.email`)}
             ${fImg("Photo", `references.${i}.photo`)}
           </div>`).join("")
-        + addBtn("window.state.references.push({name:'',role:'',phone:'',email:'',photo:IMAGE_LIBRARY[0]}); go('references')", "Add reference"),
+        + addBtn("window.state.references.push({name:'',role:'',phone:'',email:'',photo:''}); go('references')", "Add reference"),
 
       gallery: () =>
         window.state.gallery.map((grp, i) => `
@@ -392,28 +760,25 @@
             ${fText("Caption", `gallery.${i}.caption`)}
             <label class="f">Images</label>
             ${grp.images.map((im, j) => `
-              <div class="imgrow" style="margin-bottom:8px">
-                <select data-gsel="${i},${j}">
-                  ${IMAGE_LIBRARY.map(x => `<option value="${esc(x)}" ${x === im ? "selected" : ""}>${esc(x.split("/").pop())}</option>`).join("")}
-                </select>
-                <input type="text" value="${esc(im)}" data-gtxt="${i},${j}">
-                <img class="preview" src="${esc(im)}" onerror="this.style.opacity=.2" loading="lazy">
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+                ${fImg("", `gallery.${i}.images.${j}`)}
+                <button class="btn danger small" style="flex:none;margin-top:12px" onclick="window.state.gallery[${i}].images.splice(${j},1); go('gallery')">✕</button>
               </div>`).join("")}
-            <button class="btn ghost small" onclick="window.state.gallery[${i}].images.push(IMAGE_LIBRARY[0]); go('gallery')">+ Add image</button>
+            <button class="btn ghost small" onclick="window.state.gallery[${i}].images.push(''); go('gallery')">+ Add image</button>
           </div>`).join("")
-        + addBtn("window.state.gallery.push({caption:'New group',images:[IMAGE_LIBRARY[0]]}); go('gallery')", "Add gallery group"),
+        + addBtn("window.state.gallery.push({caption:'New group',images:['']}); go('gallery')", "Add gallery group"),
 
       documents: () => `
         <div class="card"><h3>Documents</h3>
           ${window.state.documents.map((d, i) => `
             <div class="list-item">${itemHead("Document", i, "documents")}
               ${fText("Title", `documents.${i}.title`)}
-              ${fText("File path", `documents.${i}.file`, "documents/file.pdf")}
+              ${fDoc("PDF file", `documents.${i}.file`)}
             </div>`).join("")}
-          ${addBtn("window.state.documents.push({title:'',file:'documents/'}); go('documents')", "Add document")}
+          ${addBtn("window.state.documents.push({title:'',file:''}); go('documents')", "Add document")}
         </div>
         <div class="card"><h3>Contact form endpoint (Formspree)</h3>
-          <p>Create a free form at <a href="https://formspree.io" target="_blank" rel="noopener">formspree.io</a>, then paste the endpoint URL (e.g. <code>https://formspree.io/f/abcdefgh</code>). Without it the form falls back to opening your email app.</p>
+          <p>Create a free form at <a href="https://formspree.io" target="_blank" rel="noopener">formspree.io</a>, paste the endpoint URL. Without it the form opens your email app.</p>
           ${fText("Formspree endpoint URL", "contact.formEndpoint", "https://formspree.io/f/xxxxxxxx")}
         </div>
         <div class="card"><h3>Social links</h3>
@@ -422,10 +787,12 @@
           ${fText("X / Twitter URL", "socials.x")}
         </div>`,
 
+      media: () => edMedia(),
+
       data: () => `
         <div class="card">
           <h3>Publish to GitHub Pages</h3>
-          <p>Paste a <strong>fine-grained Personal Access Token</strong> (GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens) with <em>Contents: Read and Write</em> on your portfolio repo. The token is kept only in this browser's sessionStorage (gone on tab close) and is never sent anywhere except GitHub's API.</p>
+          <p>Paste a <strong>fine-grained Personal Access Token</strong> (GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens) with <em>Contents: Read and Write</em> on your portfolio repo. Stored only in sessionStorage — gone on tab close.</p>
           <label class="f">GitHub username</label><input type="text" id="ghUser" placeholder="iobiri" autocomplete="username">
           <label class="f">Repository name</label><input type="text" id="ghRepo" placeholder="iobiri.github.io">
           <label class="f">Fine-grained Personal Access Token</label><input type="password" id="ghToken" placeholder="github_pat_…" autocomplete="off">
@@ -435,8 +802,8 @@
           <div id="ghStatus" style="font-size:13px;margin-top:10px;min-height:18px"></div>
         </div>
         <div class="card">
-          <h3>Download site-data.js (offline publish)</h3>
-          <p>Download a new <code>site-data.js</code> with all current edits baked in. Replace the file in the project folder and <code>git push</code> to publish.</p>
+          <h3>Download site-data.js (offline)</h3>
+          <p>Download with all current content baked in. Replace the file in your project folder and push.</p>
           <button class="btn" style="margin-top:12px" onclick="publishSiteData()">Download site-data.js</button>
         </div>
         <div class="card">
@@ -448,12 +815,12 @@
         </div>
         <div class="card">
           <h3>Visit analytics (GoatCounter)</h3>
-          <p>Create a free counter at <a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a> (no cookies, GDPR-friendly) then paste your site code below.</p>
+          <p>Create a free, cookieless counter at <a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a> then paste your site code.</p>
           ${fText("GoatCounter site code", "meta.analytics", "e.g. isaac")}
         </div>
         <div class="card">
           <h3>Site URL (for SEO / Open Graph)</h3>
-          <p>Your public URL — used to generate canonical tags and OG/Twitter image links.</p>
+          <p>Your public URL — used for canonical tags and OG image links.</p>
           ${fText("Public site URL", "meta.siteUrl", "https://iobiri.github.io")}
         </div>
         <div class="card">
@@ -466,21 +833,30 @@
         </div>
         <div class="card">
           <h3>Reset to defaults</h3>
-          <p>Discard all admin edits and go back to the content shipped in <code>site-data.js</code>.</p>
-          <button class="btn danger" style="margin-top:12px" onclick="if(confirm('Discard all admin edits and restore defaults?')){localStorage.removeItem('portfolio-content');location.reload()}">Reset to defaults</button>
+          <p>Discard all admin edits and restore content from <code>site-data.js</code>.</p>
+          <button class="btn danger" style="margin-top:12px" onclick="if(confirm('Discard all admin edits?')){localStorage.removeItem('portfolio-content');location.reload()}">Reset to defaults</button>
         </div>
         <div class="card" style="border-color:#fecaca">
           <h3>⚠️ Security note</h3>
-          <p>This admin page uses a client-side password only. It conceals the editing UI but does not encrypt the files. This is correct for managing content on your own machine. For genuine access control on a public server, you need a backend or a hosted CMS. The GitHub token is stored in <code>sessionStorage</code> (lost on tab close) and is never logged or sent anywhere except <code>api.github.com</code>.</p>
+          <p>This admin page uses a client-side password — it hides the editing UI but does not encrypt files. Fine for managing on your own machine. For public server access control you need a backend. GitHub tokens live only in sessionStorage and are never logged or sent anywhere except <code>api.github.com</code>.</p>
         </div>`
     };
 
-    /* ===== TABS ===== */
+    /* ================================================================
+       TABS
+       ================================================================ */
     const TABS = [
-      ["profile", "Profile & hero"], ["about", "About me"], ["skills", "Skills"],
-      ["projects", "Projects"], ["courses", "Courses & calendar"], ["testimonials", "Testimonials"],
-      ["references", "References"], ["gallery", "Gallery"], ["documents", "Docs, form & socials"],
-      ["data", "Data & publish"]
+      ["profile",      "Profile & hero"],
+      ["about",        "About me"],
+      ["skills",       "Skills"],
+      ["projects",     "Projects"],
+      ["courses",      "Courses & calendar"],
+      ["testimonials", "Testimonials"],
+      ["references",   "References"],
+      ["gallery",      "Gallery"],
+      ["documents",    "Documents & socials"],
+      ["media",        "📁 Media library"],
+      ["data",         "Data & publish"]
     ];
 
     function renderSide() {
@@ -495,32 +871,15 @@
       wire();
     };
 
-    /* ===== field wiring ===== */
+    /* ================================================================
+       FIELD WIRING
+       ================================================================ */
     function wire() {
       $id("pageHost").querySelectorAll("[data-bind-path]").forEach(el => {
         el.addEventListener("input", () => setP(el.dataset.bindPath, el.value));
       });
       $id("pageHost").querySelectorAll("[data-ta-path]").forEach(el => {
         el.addEventListener("input", () => setP(el.dataset.taPath, el.value));
-      });
-      $id("pageHost").querySelectorAll("[data-imgsel-path]").forEach(sel => {
-        const path = sel.dataset.imgselPath;
-        const row = sel.parentElement;
-        const txt = row.querySelector("input");
-        const img = row.querySelector("img");
-        sel.addEventListener("change", () => {
-          if (sel.value !== "__custom") { txt.value = sel.value; setP(path, sel.value); img.src = sel.value; }
-          else txt.focus();
-        });
-        txt.addEventListener("input", () => { setP(path, txt.value); img.src = txt.value; });
-      });
-      $id("pageHost").querySelectorAll("[data-gsel]").forEach(sel => {
-        const [i, j] = sel.dataset.gsel.split(",").map(Number);
-        const row = sel.parentElement;
-        const txt = row.querySelector("input");
-        const img = row.querySelector("img");
-        sel.addEventListener("change", () => { txt.value = sel.value; window.state.gallery[i].images[j] = sel.value; img.src = sel.value; });
-        txt.addEventListener("input", () => { window.state.gallery[i].images[j] = txt.value; img.src = txt.value; });
       });
       const coursesTA = $id("pageHost").querySelector("[data-courses]");
       if (coursesTA) coursesTA.addEventListener("input", () => {
@@ -532,27 +891,28 @@
     function renderHeroList() {
       const host = $id("heroList"); if (!host) return;
       const slides = window.state.profile.heroSlides;
-      host.innerHTML = slides.map((src, i) => `
-        <div class="imgrow" style="margin-bottom:8px" data-hi="${i}">
-          <select>
-            ${IMAGE_LIBRARY.map(x => `<option value="${esc(x)}" ${x === src ? "selected" : ""}>${esc(x.split("/").pop())}</option>`).join("")}
-            <option value="__custom" ${src && !IMAGE_LIBRARY.includes(src) ? "selected" : ""}>Custom path…</option>
-          </select>
-          <input type="text" value="${esc(src)}">
-          <img class="preview" src="${esc(src)}" onerror="this.style.opacity=.2" loading="lazy">
-          <button class="btn danger small" style="grid-column:1/-1;justify-self:end" onclick="window.state.profile.heroSlides.splice(${i},1); go('profile')">Remove</button>
-        </div>`).join("");
-      host.querySelectorAll("[data-hi]").forEach(row => {
-        const i = +row.dataset.hi;
-        const sel = row.querySelector("select");
-        const txt = row.querySelector("input");
-        const img = row.querySelector("img");
-        sel.addEventListener("change", () => { if (sel.value !== "__custom") { txt.value = sel.value; window.state.profile.heroSlides[i] = sel.value; img.src = sel.value; } });
-        txt.addEventListener("input", () => { window.state.profile.heroSlides[i] = txt.value; img.src = txt.value; });
+      host.innerHTML = "";
+      slides.forEach((src, i) => {
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "display:flex;gap:10px;align-items:center;margin-bottom:12px";
+        wrap.innerHTML = fImg("", `profile.heroSlides.${i}`);
+        const del = document.createElement("button");
+        del.className = "btn danger small";
+        del.style.flexShrink = "0";
+        del.textContent = "✕ Remove";
+        del.onclick = () => { window.state.profile.heroSlides.splice(i, 1); go("profile"); };
+        wrap.appendChild(del);
+        host.appendChild(wrap);
+      });
+      /* Wire the pickers that were just appended */
+      host.querySelectorAll("[data-bind-path]").forEach(el => {
+        el.addEventListener("input", () => setP(el.dataset.bindPath, el.value));
       });
     }
 
-    /* ===== GitHub API publish ===== */
+    /* ================================================================
+       GITHUB PUBLISH
+       ================================================================ */
     async function publishToGitHub() {
       const user = $id("ghUser").value.trim();
       const repo = $id("ghRepo").value.trim();
@@ -562,23 +922,22 @@
       status.style.color = "var(--muted)"; status.textContent = "Getting current file SHA…";
       const api = `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/contents/site-data.js`;
       const headers = { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
-      let sha256 = null;
+      let fileSha = null;
       try {
         const r = await fetch(api, { headers });
         if (r.status === 401) { status.style.color = "var(--danger)"; status.textContent = "Token rejected — check the token and repo permissions."; return; }
-        if (r.ok) { const j = await r.json(); sha256 = j.sha; }
+        if (r.ok) { const j = await r.json(); fileSha = j.sha; }
       } catch (e) { status.style.color = "var(--danger)"; status.textContent = "Network error: " + e.message; return; }
-      status.textContent = "Encoding content…";
+      status.textContent = "Encoding…";
       const content = btoa(unescape(encodeURIComponent(buildSiteDataJs())));
-      status.textContent = "Pushing to GitHub…";
+      status.textContent = "Pushing…";
       try {
         const body = { message: "Update portfolio content via admin panel", content };
-        if (sha256) body.sha = sha256;
+        if (fileSha) body.sha = fileSha;
         const r2 = await fetch(api, { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
         if (r2.ok) {
           status.style.color = "var(--ok)";
           status.textContent = "✓ Published. GitHub Pages will rebuild in ~30 seconds.";
-          sessionStorage.setItem("gh-" + repo, token); // remember for session
         } else {
           const j = await r2.json();
           status.style.color = "var(--danger)"; status.textContent = "GitHub error: " + (j.message || r2.status);
@@ -654,44 +1013,43 @@ function saveSiteData(data) {
       msg.style.color = "var(--ok)"; msg.textContent = "Password updated.";
     }
 
-    /* ===== live cross-tab badge ===== */
+    /* ================================================================
+       CROSS-TAB SYNC + PWA INSTALL
+       ================================================================ */
     window.addEventListener("storage", e => {
       if (e.key === "portfolio-content") {
         window.state = loadSiteData();
         go(currentTab);
         const badge = $id("liveBadge"); badge.classList.add("show"); setTimeout(() => badge.classList.remove("show"), 3000);
-        toast("Another tab updated the content — view refreshed.");
+        toast("Another tab updated the content.");
       }
     });
 
-    /* ===== PWA install prompt ===== */
     let _deferredPrompt = null;
     window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault();
-      _deferredPrompt = e;
-      const banner = document.getElementById("adminInstallBanner");
-      if (banner && !sessionStorage.getItem("pwa-dismissed-admin")) {
-        banner.classList.add("show");
-      }
+      e.preventDefault(); _deferredPrompt = e;
+      const banner = $id("adminInstallBanner");
+      if (banner && !sessionStorage.getItem("pwa-dismissed-admin")) banner.classList.add("show");
     });
-    document.getElementById("adminInstallBtn").addEventListener("click", async () => {
-      document.getElementById("adminInstallBanner").classList.remove("show");
+    $id("adminInstallBtn").addEventListener("click", async () => {
+      $id("adminInstallBanner").classList.remove("show");
       if (!_deferredPrompt) return;
       _deferredPrompt.prompt();
       const { outcome } = await _deferredPrompt.userChoice;
       _deferredPrompt = null;
       if (outcome === "accepted") toast("App installed — find it on your home screen.");
     });
-    document.getElementById("adminDismissBtn").addEventListener("click", () => {
-      document.getElementById("adminInstallBanner").classList.remove("show");
+    $id("adminDismissBtn").addEventListener("click", () => {
+      $id("adminInstallBanner").classList.remove("show");
       sessionStorage.setItem("pwa-dismissed-admin", "1");
     });
     if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
-      const b = document.getElementById("adminInstallBanner");
-      if (b) b.style.display = "none";
+      const b = $id("adminInstallBanner"); if (b) b.style.display = "none";
     }
 
-    /* ===== boot ===== */
+    /* ================================================================
+       BOOT
+       ================================================================ */
     function openApp() {
       $id("loginScreen").style.display = "none";
       $id("app").style.display = "block";
@@ -704,7 +1062,6 @@ function saveSiteData(data) {
       if (sessionStorage.getItem("portfolio-admin-auth") === "1") openApp();
       else $id("loginScreen").style.display = "flex";
       $id("pwInput").addEventListener("keydown", e => { if (e.key === "Enter") tryLogin(); });
-      /* register service worker so admin page can also trigger install */
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
         navigator.serviceWorker.register("sw.js").catch(() => {});
       }
