@@ -4,9 +4,10 @@
    navigation fallback so every page works offline.
    ===================================================== */
 
-const CACHE = "portfolio-v3";
+const CACHE = "portfolio-v5";
 const PRECACHE = [
   "./index.html",
+  "./admin.html",
   "./cv.html",
   "./project.html",
   "./404.html",
@@ -29,7 +30,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k.startsWith("portfolio-") && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

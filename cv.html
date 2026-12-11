@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>CV — Isaac Obiri</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <meta name="theme-color" content="#6d28d9" />
+  <meta name="theme-color" content="#5b43c5" />
   <style>
     :root {
       --accent: #6d28d9; --accent-2: #0891b2;
@@ -38,6 +38,7 @@
     .cv-contact { text-align: right; font-size: 13px; color: var(--muted); line-height: 1.8; }
     .cv-contact a { color: var(--muted); text-decoration: none; }
     .cv-contact a:hover { color: var(--accent); }
+    .cv-contact a { overflow-wrap: anywhere; }
 
     /* sections */
     h2 {
@@ -87,7 +88,9 @@
 
     @media print {
       body { background: #fff; }
-      .sheet { margin: 0; max-width: none; box-shadow: none; padding: 20px; }
+      .sheet { margin: 0; max-width: none; box-shadow: none; padding: 8mm 10mm; }
+      @page { size: A4; margin: 8mm; }
+      p, li { orphans: 3; widows: 3; }
       .printbar { display: none; }
       a { color: inherit; }
       /* Keep each entry together — no mid-entry page breaks */
@@ -102,6 +105,30 @@
       header.cv-head { grid-template-columns: auto 1fr; }
       .cv-contact { grid-column: 1 / -1; text-align: left; }
       .cols, .refs-grid { grid-template-columns: 1fr; }
+      .entry .top { flex-wrap: wrap; }
+      .entry .date { white-space: normal; }
+      .printbar { position: sticky; top: 0; justify-content: flex-end; padding: 10px; background: rgba(238,240,245,.94); }
+    }
+    :root { --accent: #5b43c5; --accent-2: #0b8b83; --ink: #172337; --muted: #65738a; --line: #e3e8f0; }
+    body { background: radial-gradient(ellipse at 10% 0, rgba(91,67,197,.08), transparent 28rem), #f5f7fb; }
+    .sheet { border-radius: 18px; padding: 50px 56px; }
+    header.cv-head { border-bottom-color: var(--accent); padding-bottom: 22px; }
+    .cv-title h1 { font-size: clamp(28px, 4vw, 36px); letter-spacing: -.035em; }
+    .cv-photo { border-radius: 18px; box-shadow: 0 8px 20px rgba(23,35,55,.12); }
+    h2 { margin-top: 26px; }
+    .chip { background: #f6f7fb; }
+    .entry { margin-bottom: 13px; }
+    .printbar a, .printbar button { border-radius: 10px; box-shadow: 0 5px 14px rgba(91,67,197,.17); }
+    .printbar .back { box-shadow: none; }
+    @media (max-width: 700px) {
+      .sheet { padding: 28px 20px; border-radius: 0; }
+      .printbar { box-shadow: 0 4px 14px rgba(23,35,55,.08); }
+      header.cv-head { gap: 14px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .sheet { border-radius: 0; padding: 8mm 10mm; }
+      .cv-photo { box-shadow: none; }
     }
   </style>
 </head>
@@ -169,10 +196,10 @@
       document.getElementById("cvContact").innerHTML =
         `<a href="mailto:${esc(d.profile.email)}">${esc(d.profile.email)}</a><br>` +
         `${esc(d.profile.phone)}<br>${esc(d.profile.location)}` +
-        (d.socials.github && d.socials.github !== "https://github.com/"
-          ? `<br><a href="${esc(d.socials.github)}" target="_blank" rel="noopener">GitHub</a>` : "") +
-        (d.profile.linkedinUrl && !d.profile.linkedinUrl.endsWith("/in/")
-          ? ` · <a href="${esc(d.profile.linkedinUrl)}" target="_blank" rel="noopener">LinkedIn</a>` : "");
+        (d.socials.github && safeHref(d.socials.github) !== "#"
+          ? `<br><a href="${esc(safeHref(d.socials.github))}" target="_blank" rel="noopener noreferrer">GitHub</a>` : "") +
+        (d.profile.linkedinUrl && safeHref(d.profile.linkedinUrl) !== "#" && !d.profile.linkedinUrl.endsWith("/in/") && d.profile.linkedinUrl !== "https://www.linkedin.com/"
+          ? ` · <a href="${esc(safeHref(d.profile.linkedinUrl))}" target="_blank" rel="noopener noreferrer">LinkedIn</a>` : "");
 
       document.getElementById("cvSummary").textContent = d.profile.intro;
 
@@ -195,9 +222,9 @@
 
       document.getElementById("cvProjects").innerHTML = d.projects.map((p, i) => {
         const links = [];
-        if (p.link) links.push(`<a href="${esc(p.link)}" target="_blank" rel="noopener">Code</a>`);
-        if (p.demo) links.push(`<a href="${esc(p.demo)}" target="_blank" rel="noopener">Demo</a>`);
-        if (hasCaseStudy(p)) links.push(`<a href="project.html?id=${i}">Case study</a>`);
+        if (p.link && safeHref(p.link) !== "#") links.push(`<a href="${esc(safeHref(p.link))}" target="_blank" rel="noopener noreferrer">Code</a>`);
+        if (p.demo && safeHref(p.demo) !== "#") links.push(`<a href="${esc(safeHref(p.demo))}" target="_blank" rel="noopener noreferrer">Demo</a>`);
+        links.push(`<a href="project.html?id=${i}">Project details</a>`);
         return `
         <div class="entry">
           <div class="top"><strong>${esc(p.title)}</strong></div>

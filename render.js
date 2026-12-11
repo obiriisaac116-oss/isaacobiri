@@ -20,6 +20,22 @@ function absUrl(path, base) {
   return b ? b + "/" + String(path).replace(/^\.?\//, "") : path;
 }
 
+/* Keep editable content from turning link fields into executable URLs. */
+function safeHref(value, fallback = "#") {
+  const raw = String(value ?? "").trim();
+  if (!raw) return fallback;
+  if (/^(https?:|mailto:|tel:)/i.test(raw)) return raw;
+  if (/^(\/|\.\.?\/|[a-z0-9_-]+(?:\/|$))/i.test(raw) && !/^[a-z][a-z0-9+.-]*:/i.test(raw)) return raw;
+  return fallback;
+}
+window.safeHref = safeHref;
+
+function isProfileLink(value) {
+  if (safeHref(value) === "#") return false;
+  try { return new URL(value, location.href).pathname.replace(/\/+$/, "") !== ""; }
+  catch { return false; }
+}
+
 /* True if a project has any case-study content */
 function hasCaseStudy(p) {
   const cs = p.caseStudy || {};
@@ -30,9 +46,9 @@ function hasCaseStudy(p) {
 function socialsHTML(d) {
   const s = d.socials || {};
   const items = [];
-  if (s.github) items.push(`<a href="${esc(s.github)}" target="_blank" rel="noopener" aria-label="GitHub profile"><img src="${esc(s.githubIcon)}" alt="" width="20" height="20" loading="lazy">GitHub</a>`);
-  if (s.linkedin) items.push(`<a href="${esc(s.linkedin)}" target="_blank" rel="noopener" aria-label="LinkedIn profile"><img src="${esc(s.linkedinIcon)}" alt="" width="20" height="20" loading="lazy">LinkedIn</a>`);
-  if (s.x) items.push(`<a href="${esc(s.x)}" target="_blank" rel="noopener" aria-label="X profile"><img src="${esc(s.xIcon)}" alt="" width="20" height="20" loading="lazy">X</a>`);
+  if (isProfileLink(s.github)) items.push(`<a href="${esc(safeHref(s.github))}" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><img src="${esc(s.githubIcon)}" alt="" width="20" height="20" loading="lazy">GitHub</a>`);
+  if (isProfileLink(s.linkedin)) items.push(`<a href="${esc(safeHref(s.linkedin))}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><img src="${esc(s.linkedinIcon)}" alt="" width="20" height="20" loading="lazy">LinkedIn</a>`);
+  if (isProfileLink(s.x)) items.push(`<a href="${esc(safeHref(s.x))}" target="_blank" rel="noopener noreferrer" aria-label="X profile"><img src="${esc(s.xIcon)}" alt="" width="20" height="20" loading="lazy">X</a>`);
   if (d.profile.email) items.push(`<a href="mailto:${esc(d.profile.email)}" aria-label="Email ${esc(d.profile.name)}"><img src="${esc(s.gmailIcon)}" alt="" width="20" height="20" loading="lazy">Email</a>`);
   return items.join("");
 }

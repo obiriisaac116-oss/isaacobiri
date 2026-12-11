@@ -5,6 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Admin — Portfolio</title>
+  <meta name="robots" content="noindex,nofollow" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.webmanifest" />
   <style>
@@ -188,6 +189,45 @@
       .modal-box { max-height: 95vh; border-radius: 20px 20px 0 0; }
       .media-library { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
     }
+    :root { --accent: #5b43c5; --accent-2: #0b8b83; --ink: #172337; --muted: #65738a; --bg: #f5f7fb; --border: #e3e8f0; }
+    body { background: radial-gradient(ellipse at 10% 0, rgba(91,67,197,.07), transparent 30rem), var(--bg); }
+    .login-screen { background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.9), transparent 34rem); }
+    .login-box { border-radius: 22px; padding: 38px; box-shadow: 0 22px 60px rgba(29,43,66,.12); }
+    .login-box h1 { font-size: 25px; letter-spacing: -.025em; }
+    .topbar { padding: 14px clamp(16px, 3vw, 32px); background: rgba(255,255,255,.94); box-shadow: 0 4px 18px rgba(29,43,66,.045); }
+    .topbar strong { letter-spacing: -.01em; }
+    .layout { grid-template-columns: 238px minmax(0,1fr); }
+    .side { padding: 18px 14px; background: rgba(255,255,255,.82); }
+    .side button { padding: 10px 12px; transition: background .16s ease, color .16s ease; }
+    .side button.on { box-shadow: 0 5px 14px rgba(91,67,197,.2); }
+    .content { width: 100%; max-width: 1240px; padding: 30px clamp(18px, 3vw, 40px); }
+    h2.page { font-size: 25px; letter-spacing: -.025em; }
+    .card { border-radius: 17px; padding: 22px; box-shadow: 0 6px 22px rgba(29,43,66,.045); }
+    .card h3 { font-size: 16px; }
+    .list-item { border-radius: 14px; padding: 16px; background: #fff; }
+    .cs-box { border-radius: 13px; }
+    input[type=text], input[type=email], input[type=password], input[type=number], textarea, select { border-radius: 10px; background: #fff; }
+    .btn { border-radius: 10px; transition: transform .16s ease, box-shadow .16s ease, filter .16s ease; }
+    .btn:not(.ghost):not(.danger) { box-shadow: 0 5px 14px rgba(91,67,197,.14); }
+    .btn:hover { transform: translateY(-1px); }
+    .ml-item { border-radius: 13px; }
+    .savebar { padding: 14px 0 20px; background: rgba(245,247,251,.94); }
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: minmax(0,1fr); }
+      .side { padding: 9px 12px; background: #fff; }
+      .content { padding: 20px 14px; }
+      .card { padding: 17px; }
+      .topbar .actions { gap: 6px; }
+      .topbar .actions .btn { padding: 8px 10px; }
+    }
+    @media (max-width: 420px) {
+      .topbar { align-items: flex-start; }
+      .topbar .actions { width: 100%; }
+      .topbar .actions .btn { flex: 1; justify-content: center; }
+      .login-box { padding: 28px 22px; }
+      .mp-controls { flex-wrap: wrap; }
+      .savebar > .btn { flex: 1; justify-content: center; }
+    }
   </style>
 </head>
 
@@ -197,10 +237,10 @@
   <div class="login-screen" id="loginScreen" style="display:none">
     <div class="login-box" role="main">
       <h1>Portfolio Admin</h1>
-      <p class="hint">Enter the admin password to manage your portfolio.<br>Default: <code>admin123</code> — change it after first login.</p>
+      <p class="hint">Set a password on first use, then use it to open this browser’s portfolio editor. This local lock does not protect published files.</p>
       <label class="sr-only" for="pwInput">Password</label>
       <input type="password" id="pwInput" placeholder="Password" autocomplete="current-password">
-      <button class="btn" style="width:100%" onclick="tryLogin()">Sign in</button>
+      <button class="btn" style="width:100%" onclick="tryLogin()">Continue</button>
       <div class="msg" id="loginMsg" role="alert" aria-live="assertive"></div>
       <p class="hint" style="margin-top:14px"><a href="index.html">← Back to site</a></p>
     </div>
@@ -473,7 +513,7 @@
     function mpPickExisting(path, type) {
       openMediaPicker(type, (url, name) => {
         setP(path, url);
-        refreshPicker(path);
+        saveAll();          /* ← auto-save so the pick is not lost on reload */
         go(currentTab);
       });
     }
@@ -494,7 +534,7 @@
           addMediaItem({ key, name: safeName, type: "image", url });
         }
         setP(path, url);
-        toast("Uploaded. Saving…");
+        saveAll();          /* ← auto-save so the change is not lost */
         go(currentTab);
       } catch (err) {
         toast("Upload failed: " + err.message);
@@ -503,6 +543,7 @@
 
     function mpClear(path, type) {
       setP(path, "");
+      saveAll();
       go(currentTab);
     }
 
@@ -561,12 +602,20 @@
       return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
     }
     async function tryLogin() {
-      if (!localStorage.getItem(PW_KEY)) localStorage.setItem(PW_KEY, await sha("admin123"));
-      if (await sha(document.getElementById("pwInput").value) === localStorage.getItem(PW_KEY)) {
+      const input = document.getElementById("pwInput");
+      const value = input.value;
+      const stored = localStorage.getItem(PW_KEY);
+      const m = document.getElementById("loginMsg");
+      if (!stored && value.length < 12) {
+        m.textContent = "Create a password with at least 12 characters.";
+        m.className = "msg err";
+        return;
+      }
+      if (!stored) localStorage.setItem(PW_KEY, await sha(value));
+      if (!stored || await sha(value) === stored) {
         sessionStorage.setItem("portfolio-admin-auth", "1");
         openApp();
       } else {
-        const m = document.getElementById("loginMsg");
         m.textContent = "Wrong password."; m.className = "msg err";
       }
     }
@@ -591,9 +640,14 @@
     function saveAll() {
       /* Item 4: handle localStorage quota exceeded */
       try {
+        /* Warn if any single image is suspiciously large (>500 KB as data URL) */
+        const photoUrl = window.state?.profile?.photo || "";
+        if (photoUrl.startsWith("data:") && photoUrl.length > 600000) {
+          toast("⚠️ Photo is very large (" + Math.round(photoUrl.length / 1024) + " KB). If saving fails, use a smaller image.");
+        }
         saveSiteData(window.state);
         markClean();
-        toast("Saved. All open tabs will update automatically.");
+        toast("Saved ✓");
       } catch (e) {
         if (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED") {
           toast("⚠️ Storage full — open Media Library and delete unused files, then try again.");
@@ -1056,7 +1110,7 @@ function saveSiteData(data) {
       const msg = $id("pwMsg");
       const cur = $id("pwCur").value, nw = $id("pwNew").value, nw2 = $id("pwNew2").value;
       if (await sha(cur) !== localStorage.getItem(PW_KEY)) { msg.style.color = "var(--danger)"; msg.textContent = "Current password is wrong."; return; }
-      if (nw.length < 4) { msg.style.color = "var(--danger)"; msg.textContent = "New password must be at least 4 characters."; return; }
+      if (nw.length < 12) { msg.style.color = "var(--danger)"; msg.textContent = "New password must be at least 12 characters."; return; }
       if (nw !== nw2) { msg.style.color = "var(--danger)"; msg.textContent = "New passwords do not match."; return; }
       localStorage.setItem(PW_KEY, await sha(nw));
       msg.style.color = "var(--ok)"; msg.textContent = "Password updated.";
@@ -1111,7 +1165,11 @@ function saveSiteData(data) {
     window.openApp = openApp;
 
     (async function boot() {
-      if (!localStorage.getItem(PW_KEY)) localStorage.setItem(PW_KEY, await sha("admin123"));
+      /* Retire the shipped first-use password from older installs. */
+      if (localStorage.getItem(PW_KEY) === await sha("admin123")) {
+        localStorage.removeItem(PW_KEY);
+        sessionStorage.removeItem("portfolio-admin-auth");
+      }
       if (sessionStorage.getItem("portfolio-admin-auth") === "1") openApp();
       else $id("loginScreen").style.display = "flex";
       $id("pwInput").addEventListener("keydown", e => { if (e.key === "Enter") tryLogin(); });

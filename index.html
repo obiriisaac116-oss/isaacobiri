@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Isaac Obiri — Portfolio</title>
-  <meta name="theme-color" content="#6d28d9" />
+  <meta name="theme-color" content="#5b43c5" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.webmanifest" />
   <style>
@@ -126,6 +126,7 @@
       border: 2px solid #fff; background: transparent; cursor: pointer;
     }
     .hero-slider .dots button.on { background: #fff; }
+    .hero-slider .dots button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     .hero-side { display: flex; flex-direction: column; gap: 16px; }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
@@ -183,6 +184,7 @@
 
     .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
     .project { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .2s, box-shadow .3s; }
+    .project:focus-within { outline: 3px solid rgba(109,40,217,.35); outline-offset: 3px; }
     .project:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(15, 23, 42, .12); }
     .project img { height: 170px; width: 100%; object-fit: cover; }
     .project .body { padding: 14px 16px; }
@@ -333,6 +335,82 @@
       a[href]::after { content: " (" attr(href) ")"; font-size: 10pt; color: #555; }
       a[href^="#"]::after, a[href^="javascript"]::after { content: ""; }
     }
+
+    /* Refined portfolio visual system */
+    :root {
+      --accent: #5b43c5;
+      --accent-2: #0b8b83;
+      --ink: #172337;
+      --muted: #65738a;
+      --bg: #f5f7fb;
+      --border: #e3e8f0;
+      --shadow: 0 8px 28px rgba(29, 43, 66, .07);
+      --radius: 18px;
+    }
+    body { background: radial-gradient(ellipse at 12% 0, rgba(91,67,197,.07), transparent 28rem), var(--bg); }
+    header.site-header { background: rgba(250,251,253,.88); border-color: rgba(221,228,238,.85); }
+    .header-inner { min-height: 76px; }
+    .brand { min-width: 0; }
+    .brand img { border-radius: 13px; box-shadow: 0 4px 12px rgba(23,35,55,.12); }
+    nav.main-nav a { transition: color .18s ease, background .18s ease; }
+    nav.main-nav a[aria-current="page"] { background: #eeeafd; color: var(--accent); }
+    .job-hero { margin-top: 38px; padding: clamp(28px, 5vw, 54px); border-radius: 26px; background: radial-gradient(ellipse at 92% 8%, rgba(11,139,131,.12), transparent 35%), radial-gradient(ellipse at 0 100%, rgba(91,67,197,.12), transparent 40%), #fff; box-shadow: 0 18px 48px rgba(29,43,66,.09); }
+    .job-hero h1 { font-size: clamp(38px, 5.6vw, 60px); letter-spacing: -.045em; }
+    .hero-role { font-size: 18px; }
+    .hero-summary { max-width: 670px; font-size: 16px; line-height: 1.75; }
+    .job-hero .headshot { border-radius: 28px; box-shadow: 0 18px 36px rgba(23,35,55,.19); }
+    .pill { color: #5140aa; background: #f0edff; padding: 5px 12px; }
+    .btn { border-radius: 11px; box-shadow: 0 5px 14px rgba(91,67,197,.16); transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(91,67,197,.22); }
+    .btn.ghost { box-shadow: none; background: rgba(255,255,255,.72); }
+    .hero { grid-template-columns: minmax(0, 1.55fr) minmax(300px, .9fr); gap: 24px; margin: 34px 0; }
+    .hero-slider { height: clamp(310px, 38vw, 470px); border-radius: 22px; box-shadow: 0 14px 36px rgba(23,35,55,.13); }
+    .card { border-radius: 18px; padding: 24px; box-shadow: var(--shadow); }
+    .info-grid { gap: 18px; }
+    section { margin: 70px 0; }
+    .section-head { margin-bottom: 22px; }
+    .section-head h2 { font-size: clamp(25px, 3vw, 32px); letter-spacing: -.025em; }
+    .section-head .hint { max-width: 42%; text-align: right; }
+    .tl-item, .skill, .project, .ref, .doc { border-color: var(--border); box-shadow: 0 5px 18px rgba(29,43,66,.045); }
+    .tl-item { padding: 20px 22px; }
+    .skill { border-radius: 16px; padding: 18px; }
+    .project { border-radius: 18px; }
+    .project img { height: 190px; }
+    .project .body { padding: 20px; }
+    .project h3 { font-size: 18px; }
+    .gallery-item { border-radius: 18px; }
+    .doc { border-radius: 14px; padding: 14px 16px; }
+    .contact-grid { gap: 18px; }
+    .contact-form input, .contact-form textarea { border-radius: 11px; background: #fff; }
+    .contact-details .item { flex-wrap: wrap; }
+    footer.site-footer { margin-top: 76px; padding: 32px 0 40px; background: rgba(255,255,255,.5); }
+    @media (max-width: 940px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-slider { height: clamp(280px, 60vw, 420px); }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .section-head .hint { max-width: none; text-align: left; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding-inline: 16px; }
+      .header-inner { min-height: 66px; }
+      .brand span { max-width: 190px; }
+      .job-hero { margin-top: 22px; padding: 27px 21px; border-radius: 22px; gap: 22px; }
+      .job-hero h1 { font-size: clamp(36px, 11vw, 48px); }
+      .job-hero .headshot { justify-self: start; width: 126px; height: 126px; border-radius: 22px; }
+      .hero-ctas .btn { flex: 1 1 auto; text-align: center; }
+      .hero-slider { height: 265px; border-radius: 18px; }
+      .card { padding: 19px; }
+      section { margin: 54px 0; }
+      .section-head { margin-bottom: 16px; }
+      .calendar td:first-child { white-space: normal; }
+      .doc { align-items: flex-start; }
+      .doc .title { min-width: 0; }
+      .to-top { right: 14px; bottom: 14px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .job-hero, .card, .tl-item, .project, .ref, .doc, .skill { box-shadow: none; }
+    }
   </style>
 </head>
 
@@ -420,13 +498,13 @@
       <!-- COURSES + CALENDAR -->
       <div class="info-grid">
         <div class="card courses">
-          <h3>Courses I'm Pursuing This Semester</h3>
+          <h3>Coursework</h3>
           <img id="aboutPhoto" src="images/opt/obiri.webp" alt="Isaac Obiri" loading="lazy" width="640" height="150">
           <ul id="coursesList"></ul>
         </div>
 
         <div class="card calendar">
-          <h3>Calendar — Rest of the Year</h3>
+          <h3>Upcoming Schedule</h3>
           <table>
             <thead><tr><th scope="col">Date</th><th scope="col">Activity</th></tr></thead>
             <tbody id="calendarBody"></tbody>
@@ -525,7 +603,7 @@
               <input type="text" id="fName" name="name" placeholder="Your name" required autocomplete="name">
               <input type="text" name="subject" placeholder="Subject" required aria-label="Subject">
               <input type="email" name="email" placeholder="Email" required autocomplete="email" aria-label="Your email">
-              <input type="tel" name="phone" placeholder="Phone" required autocomplete="tel" aria-label="Your phone">
+              <input type="tel" name="phone" placeholder="Phone (optional)" autocomplete="tel" aria-label="Your phone (optional)">
               <textarea name="message" placeholder="Your message..." required aria-label="Your message"></textarea>
               <div class="form-actions">
                 <button type="reset" class="btn ghost">Reset</button>
@@ -590,6 +668,8 @@
     }
     function restartSlider() {
       slideTimers.forEach(clearInterval);
+      slideTimers = [];
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || slideFigs.length < 2) return;
       slideTimers = [setInterval(() => showSlide((slideIdx + 1) % (slideFigs.length || 1)), 5000)];
     }
 
@@ -612,7 +692,9 @@
       document.getElementById("strengthsList").innerHTML = (data.strengths || [])
         .map(s => `<li>${esc(s)}</li>`).join("");
       const li = document.getElementById("heroLinkedin");
-      if (li) { li.href = data.profile.linkedinUrl || "#"; li.style.display = data.profile.linkedinUrl ? "" : "none"; }
+      const linkedinUrl = data.profile.linkedinUrl || "";
+      const hasLinkedinProfile = linkedinUrl && linkedinUrl !== "https://www.linkedin.com/" && !linkedinUrl.endsWith("/in/") && safeHref(linkedinUrl) !== "#";
+      if (li) { li.href = hasLinkedinProfile ? safeHref(linkedinUrl) : "#"; li.style.display = hasLinkedinProfile ? "" : "none"; }
       document.querySelectorAll("#heroPhoto, #aboutPhoto, #aboutPhoto2").forEach(el => el.src = data.profile.photo);
       const emailCta = document.getElementById("emailCta");
       if (emailCta) emailCta.href = "mailto:" + (data.profile.email || "");
@@ -624,7 +706,7 @@
       dotsWrap.innerHTML = "";
       /* Use module-scope slide vars so keyboard handler works */
       slideTimers.forEach(clearInterval); slideTimers = [];
-      data.profile.heroSlides.forEach((src, i) => {
+      (data.profile.heroSlides || []).forEach((src, i) => {
         const im = document.createElement("img");
         im.src = src; im.alt = "Portfolio photo " + (i + 1);
         if (i > 0) im.loading = "lazy";
@@ -639,24 +721,37 @@
       slideFigs = [...slider.querySelectorAll("img")];
       slideBtns = [...dotsWrap.querySelectorAll("button")];
       slideIdx = 0;
-      restartSlider();
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && slideFigs.length > 1) restartSlider();
       slider.onmouseenter = () => slideTimers.forEach(clearInterval);
-      slider.onmouseleave = restartSlider;
+      slider.onmouseleave = () => {
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && slideFigs.length > 1) restartSlider();
+      };
 
       /* ---- testimonials / courses / calendar ---- */
-      document.getElementById("testimonials").innerHTML = data.testimonials.map(t => `
+      document.getElementById("testimonials").innerHTML = (data.testimonials || []).map(t => `
         <div class="test">
-          <img src="${esc(t.photo)}" alt="Photo of ${esc(t.name)}" loading="lazy" width="52" height="52" onerror="this.style.display='none'">
+          <img src="${esc(t.photo)}" alt="Photo of ${esc(t.name)}" loading="lazy" width="52" height="52" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Crect width='52' height='52' rx='8' fill='%23e2e8f0'/%3E%3Ccircle cx='26' cy='20' r='8' fill='%2394a3b8'/%3E%3Cellipse cx='26' cy='40' rx='14' ry='9' fill='%2394a3b8'/%3E%3C/svg%3E'">
           <div><strong>${esc(t.name)}</strong><p>“${esc(t.text)}”</p></div>
         </div>`).join("");
-      document.getElementById("coursesList").innerHTML = data.courses.map(c => `<li>${esc(c)}</li>`).join("");
-      document.getElementById("calendarBody").innerHTML = data.calendar.map(e =>
-        `<tr><td>${esc(e.date)}</td><td>${esc(e.activity)}</td></tr>`).join("");
+      document.getElementById("coursesList").innerHTML = (data.courses || []).map(c => `<li>${esc(c)}</li>`).join("");
+      const upcoming = (data.calendar || []).filter(e => {
+        const label = String(e.date || "");
+        const years = label.match(/20\d{2}/g);
+        if (!years) return true;
+        const year = Number(years[0]);
+        const datePart = label.match(/([A-Za-z]+)\s+(\d{1,2})/);
+        const eventDate = datePart ? new Date(`${datePart[1]} ${datePart[2]}, ${year}`) : new Date(year, 0, 1);
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        return !Number.isNaN(eventDate.getTime()) && eventDate >= today;
+      });
+      document.getElementById("calendarBody").innerHTML = upcoming.length
+        ? upcoming.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.activity)}</td></tr>`).join("")
+        : `<tr><td colspan="2">No upcoming events listed.</td></tr>`;
 
       /* ---- about ---- */
-      document.getElementById("eduList").innerHTML = data.about.education.map(e =>
+      document.getElementById("eduList").innerHTML = (data.about.education || []).map(e =>
         `<li><strong>${esc(e.level)}:</strong> ${esc(e.school)} — ${esc(e.year)}</li>`).join("");
-      document.getElementById("semList").innerHTML = data.about.seminars.map(s =>
+      document.getElementById("semList").innerHTML = (data.about.seminars || []).map(s =>
         `<li>${esc(s.title)} — ${esc(s.place)} — ${esc(s.duration)} (${esc(s.year)})</li>`).join("");
       document.getElementById("communityText").textContent = data.about.community;
       document.getElementById("hobbiesText").innerHTML =
@@ -664,12 +759,12 @@
       document.getElementById("studentIdSmall").textContent = data.profile.studentId;
 
       /* ---- experience ---- */
-      const tlExp = data.about.experience.map(e => `
+      const tlExp = (data.about.experience || []).map(e => `
         <div class="tl-item">
           <div class="when">${esc(e.period)}<span class="tag">INTERNSHIP</span></div>
           <div><h3>${esc(e.role)}</h3><p>${esc(e.detail)}</p></div>
         </div>`).join("");
-      const tlLead = data.about.leadership.map(l => `
+      const tlLead = (data.about.leadership || []).map(l => `
         <div class="tl-item">
           <div class="when">${esc(l.period)}<span class="tag">LEADERSHIP</span></div>
           <div><h3>${esc(l.role)}</h3></div>
@@ -682,24 +777,24 @@
       document.getElementById("expTimeline").innerHTML = tlExp + tlLead + tlComm;
 
       /* ---- skills ---- */
-      document.getElementById("skillsGrid").innerHTML = data.skills.map(s => `
+      document.getElementById("skillsGrid").innerHTML = (data.skills || []).map(s => `
         <div class="skill">
           <div class="row"><span>${esc(s.name)}</span><span>${Number(s.level)}%</span></div>
           <div class="bar"><i style="width:${Math.max(0, Math.min(100, Number(s.level) || 0))}%"></i></div>
         </div>`).join("");
 
       /* ---- projects ---- */
-      document.getElementById("projectsGrid").innerHTML = data.projects.map((p, i) => {
+      document.getElementById("projectsGrid").innerHTML = (data.projects || []).map((p, i) => {
         return `
         <article class="project">
-          <img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" loading="lazy" width="560" height="170" onerror="this.style.display='none'">
+          <img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" loading="lazy" width="560" height="170" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='170'%3E%3Crect width='560' height='170' fill='%23e2e8f0'/%3E%3Ctext x='280' y='92' font-size='36' text-anchor='middle' fill='%2394a3b8'%3E%F0%9F%96%BC%EF%B8%8F%3C/text%3E%3C/svg%3E'">
           <div class="body">
             <h3>${esc(p.title)}</h3>
             <p>${esc(p.description)}</p>
             <div class="project-actions">
-              ${hasCaseStudy(p) ? `<a class="btn ghost small" href="project.html?id=${i}">Case study</a>` : ""}
-              ${p.link ? `<a class="btn ghost small" href="${esc(p.link)}" target="_blank" rel="noopener">Code</a>` : ""}
-              ${p.demo ? `<a class="btn ghost small" href="${esc(p.demo)}" target="_blank" rel="noopener">Live demo</a>` : ""}
+              <a class="btn ghost small" href="project.html?id=${i}">Project details</a>
+              ${p.link && safeHref(p.link) !== "#" ? `<a class="btn ghost small" href="${esc(safeHref(p.link))}" target="_blank" rel="noopener noreferrer">Code</a>` : ""}
+              ${p.demo && safeHref(p.demo) !== "#" ? `<a class="btn ghost small" href="${esc(safeHref(p.demo))}" target="_blank" rel="noopener noreferrer">Live demo</a>` : ""}
             </div>
           </div>
         </article>`;
@@ -708,7 +803,7 @@
       /* ---- references ---- */
       document.getElementById("refsGrid").innerHTML = data.references.map(r => `
         <div class="ref">
-          <img src="${esc(r.photo)}" alt="Photo of ${esc(r.name)}" loading="lazy" width="56" height="56" onerror="this.style.display='none'">
+          <img src="${esc(r.photo)}" alt="Photo of ${esc(r.name)}" loading="lazy" width="56" height="56" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect width='56' height='56' rx='8' fill='%23e2e8f0'/%3E%3Ccircle cx='28' cy='21' r='9' fill='%2394a3b8'/%3E%3Cellipse cx='28' cy='42' rx='15' ry='10' fill='%2394a3b8'/%3E%3C/svg%3E'">
           <div><strong>${esc(r.name)}</strong>
             <small>${esc(r.role)}<br>Phone: ${esc(r.phone)}<br>Email: ${esc(r.email)}</small>
           </div>
@@ -719,7 +814,7 @@
       galleryGrid.innerHTML = "";
       (window.__galTimers || []).forEach(clearInterval);
       window.__galTimers = [];
-      data.gallery.forEach(group => {
+      (data.gallery || []).forEach(group => {
         const item = document.createElement("figure");
         item.className = "gallery-item";
         group.images.forEach((src, i) => {
@@ -737,20 +832,22 @@
         item.appendChild(cap);
         const slides = item.querySelectorAll("img");
         let gi = 0;
-        window.__galTimers.push(setInterval(() => {
-          slides[gi].classList.remove("on");
-          gi = (gi + 1) % slides.length;
-          slides[gi].classList.add("on");
-        }, 3500));
+        if (slides.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          window.__galTimers.push(setInterval(() => {
+            slides[gi].classList.remove("on");
+            gi = (gi + 1) % slides.length;
+            slides[gi].classList.add("on");
+          }, 3500));
+        }
         galleryGrid.appendChild(item);
       });
 
       /* ---- documents ---- */
-      document.getElementById("docsList").innerHTML = data.documents.map((d, i) => `
+      document.getElementById("docsList").innerHTML = (data.documents || []).map((d, i) => `
         <div class="doc">
           <div class="n">${i + 1}</div>
           <div class="title">${esc(d.title)}</div>
-          <a href="${esc(d.file)}" target="_blank" rel="noopener" class="btn ghost small">View</a>
+          <a href="${esc(safeHref(d.file))}" target="_blank" rel="noopener noreferrer" class="btn ghost small">View</a>
         </div>`).join("");
 
       /* ---- contact ---- */
@@ -771,7 +868,7 @@
         if (f._gotcha && f._gotcha.value) { note.className = "form-note ok"; note.textContent = "Thank you — your message has been sent."; f.reset(); return; }
         const endpoint = (data.contact || {}).formEndpoint;
         if (!endpoint) {
-          const body = `Name: ${f.name.value}\nEmail: ${f.email.value}\nPhone: ${f.phone.value}\n\n${f.message.value}`;
+          const body = `Name: ${f.name.value}\nEmail: ${f.email.value}${f.phone.value ? `\nPhone: ${f.phone.value}` : ""}\n\n${f.message.value}`;
           window.location.href = `mailto:${data.profile.email}?subject=${encodeURIComponent(f.subject.value)}&body=${encodeURIComponent(body)}`;
           return;
         }
@@ -832,6 +929,13 @@
       const open = nav.classList.toggle("open");
       menuBtn.setAttribute("aria-expanded", String(open));
       menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && nav.classList.contains("open")) {
+        nav.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.focus();
+      }
     });
     nav.addEventListener("click", e => {
       if (e.target.tagName === "A") { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
@@ -898,8 +1002,8 @@
     /* ---- Item 9: keyboard slider control ---- */
     document.addEventListener("keydown", e => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
-      if (e.key === "ArrowLeft") showSlide((slideIdx - 1 + slideFigs.length) % slideFigs.length, true);
-      if (e.key === "ArrowRight") showSlide((slideIdx + 1) % slideFigs.length, true);
+      if (slideFigs.length > 1 && e.key === "ArrowLeft") showSlide((slideIdx - 1 + slideFigs.length) % slideFigs.length, true);
+      if (slideFigs.length > 1 && e.key === "ArrowRight") showSlide((slideIdx + 1) % slideFigs.length, true);
     });
 
     syncAcrossTabs();

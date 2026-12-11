@@ -68,7 +68,7 @@ const DEFAULT_DATA = {
       "images/opt/Meeting.webp",
       "images/opt/Economics-Boards-Inauguration-2.webp"
     ],
-    "intro": "Driven BTECH Information Technology student focused on building practical software, cleaning, analysing & building data pipelines learning modern web technologies, and contributing positively to my community through volunteer work. Seeking hands-on experience in software development and cloud technologies to grow into a reliable engineer.",
+    "intro": "BTech Information Technology student with a practical focus on software development, data analysis, and data pipelines. I build projects, keep learning modern web technologies, and contribute to my community through volunteer work. I’m seeking hands-on opportunities in software development and cloud technologies.",
     "email": "Obiriisaac116@gmail.com",
     "phone": "+233 59 234 2667",
     "location": "Takoradi, Ghana"
@@ -202,11 +202,11 @@ const DEFAULT_DATA = {
       "level": 75
     },
     {
-      "name": "SQL ",
+      "name": "SQL",
       "level": "79"
     },
     {
-      "name": "R & Rstudio ",
+      "name": "R & RStudio",
       "level": 72
     },
     {
@@ -214,7 +214,7 @@ const DEFAULT_DATA = {
       "level": 80
     },
     {
-      "name": "Excel ",
+      "name": "Excel",
       "level": "80"
     }
   ],
