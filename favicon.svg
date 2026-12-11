@@ -1,10 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6d28d9"/>
-      <stop offset="1" stop-color="#0891b2"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f0c29"/>
+      <stop offset="100%" stop-color="#1a0533"/>
     </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="60%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="1.8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="screenglow">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
-  <rect width="64" height="64" rx="14" fill="url(#g)"/>
-  <text x="32" y="42" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">IO</text>
+
+  <!-- Background -->
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+
+  <!-- Subtle star dots -->
+  <circle cx="6"  cy="7"  r="0.8" fill="#a78bfa" opacity="0.5"/>
+  <circle cx="58" cy="11" r="0.8" fill="#38bdf8" opacity="0.5"/>
+  <circle cx="12" cy="57" r="0.8" fill="#34d399" opacity="0.4"/>
+  <circle cx="55" cy="55" r="0.8" fill="#a78bfa" opacity="0.4"/>
+  <circle cx="34" cy="5"  r="0.6" fill="#fff"    opacity="0.3"/>
+  <circle cx="52" cy="34" r="0.6" fill="#fff"    opacity="0.3"/>
+
+  <!-- Laptop base / body -->
+  <rect x="10" y="38" width="44" height="7" rx="3" fill="#1e1b4b" stroke="#4c3d8f" stroke-width="0.8"/>
+  <!-- Hinge bump -->
+  <rect x="27" y="37.5" width="10" height="1.5" rx="0.75" fill="#2d2a5e"/>
+  <!-- Touchpad -->
+  <rect x="27" y="40" width="10" height="4" rx="1.5" fill="#2d2a5e" stroke="#4c3d8f" stroke-width="0.6"/>
+
+  <!-- Laptop screen outer bezel -->
+  <rect x="12" y="14" width="40" height="26" rx="4" fill="#1e1b4b" stroke="#4c3d8f" stroke-width="0.8"/>
+  <!-- Screen inner (dark) -->
+  <rect x="15" y="17" width="34" height="20" rx="2.5" fill="#050811"/>
+
+  <!-- Screen glow — the code on screen -->
+  <g filter="url(#screenglow)">
+    <!-- line 1: prompt + command in neon green -->
+    <text x="17" y="23" font-family="monospace" font-size="4.2" fill="#34d399" font-weight="bold">&gt;_</text>
+    <!-- line 1 code text -->
+    <text x="23" y="23" font-family="monospace" font-size="4.2" fill="#38bdf8">build()</text>
+
+    <!-- line 2: keyword -->
+    <text x="17" y="28.5" font-family="monospace" font-size="4.2" fill="#a78bfa">const</text>
+    <text x="30" y="28.5" font-family="monospace" font-size="4.2" fill="#e2e8f0">x</text>
+    <text x="33" y="28.5" font-family="monospace" font-size="4.2" fill="#38bdf8">=</text>
+    <text x="36" y="28.5" font-family="monospace" font-size="4.2" fill="#34d399">42</text>
+
+    <!-- line 3: function-ish -->
+    <text x="17" y="34" font-family="monospace" font-size="4.2" fill="#fb923c">fn</text>
+    <text x="23" y="34" font-family="monospace" font-size="4.2" fill="#e2e8f0">(</text>
+    <text x="25" y="34" font-family="monospace" font-size="4.2" fill="#38bdf8">)</text>
+    <text x="28.5" y="34" font-family="monospace" font-size="4.2" fill="#94a3b8">{}</text>
+  </g>
+
+  <!-- Blinking cursor line -->
+  <rect x="17" y="34.5" width="2.5" height="3.5" rx="0.5" fill="#34d399" opacity="0.9" filter="url(#glow)"/>
 </svg>

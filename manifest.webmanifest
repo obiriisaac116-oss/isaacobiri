@@ -1,7 +1,7 @@
 {
-  "name": "Isaac Obiri — Portfolio",
-  "short_name": "Isaac Obiri",
-  "description": "Portfolio of Isaac Obiri, a BTech Information Technology student focused on software development, data analysis, and data pipelines.",
+  "name": "Isaac Obiri · Dev Portfolio",
+  "short_name": "Obiri.dev",
+  "description": "Portfolio of Isaac Obiri — software developer and IT student.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
