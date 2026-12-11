@@ -157,6 +157,12 @@
     .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff; font-size: 14px; padding: 12px 18px; border-radius: 10px; opacity: 0; transform: translateY(8px); transition: .25s; pointer-events: none; z-index: 200; }
     .toast.show { opacity: 1; transform: none; }
 
+    /* drag-to-reorder handles */
+    .drag-handle { cursor: grab; padding: 0 6px; color: var(--muted); font-size: 16px; flex: none; user-select: none; }
+    .drag-handle:active { cursor: grabbing; }
+    .dragging { opacity: .4; }
+    .drag-over { border-color: var(--accent) !important; background: #f5f3ff !important; }
+
     .savebar { position: sticky; bottom: 0; background: rgba(246,247,251,.94); backdrop-filter: blur(8px); padding: 12px 0 20px; border-top: 1px solid var(--border); margin-top: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 
     /* install banner */
@@ -252,6 +258,7 @@
       <div style="display:flex;align-items:center;gap:10px">
         <strong>⚙️ Portfolio Admin</strong>
         <span class="live-badge" id="liveBadge">● Live</span>
+        <span id="unpublishedBadge" style="display:none;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:999px;padding:2px 10px;">⚠ Unpublished</span>
       </div>
       <div class="actions">
         <a class="btn ghost" href="index.html" target="_blank" rel="noopener">View site</a>
@@ -640,7 +647,6 @@
     function saveAll() {
       /* Item 4: handle localStorage quota exceeded */
       try {
-        /* Warn if any single image is suspiciously large (>500 KB as data URL) */
         const photoUrl = window.state?.profile?.photo || "";
         if (photoUrl.startsWith("data:") && photoUrl.length > 600000) {
           toast("⚠️ Photo is very large (" + Math.round(photoUrl.length / 1024) + " KB). If saving fails, use a smaller image.");
@@ -648,6 +654,8 @@
         saveSiteData(window.state);
         markClean();
         toast("Saved ✓");
+        /* Item 13: show unpublished badge after every local save */
+        showUnpublishedBadge();
       } catch (e) {
         if (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED") {
           toast("⚠️ Storage full — open Media Library and delete unused files, then try again.");
@@ -655,6 +663,16 @@
           toast("Save failed: " + e.message);
         }
       }
+    }
+
+    /* Item 13: track whether local state is ahead of GitHub */
+    function showUnpublishedBadge() {
+      const badge = $id("unpublishedBadge");
+      if (badge) badge.style.display = "inline-flex";
+    }
+    function hideUnpublishedBadge() {
+      const badge = $id("unpublishedBadge");
+      if (badge) badge.style.display = "none";
     }
 
     function getP(path) { return path.split(".").reduce((o, k) => o?.[isNaN(+k) ? k : +k], window.state); }
@@ -765,8 +783,9 @@
         window.state.skills.map((s, i) => `
           <div class="list-item">${itemHead("Skill", i, "skills")}
             <div class="grid2">${fText("Name", `skills.${i}.name`)}${fText("Level % (0–100)", `skills.${i}.level`)}</div>
+            ${fText("Context / tooltip (optional)", `skills.${i}.context`, "e.g. 3 years, used in 4 projects")}
           </div>`).join("")
-        + addBtn("window.state.skills.push({name:'',level:50}); go('skills')", "Add skill"),
+        + addBtn("window.state.skills.push({name:'',level:50,context:''}); go('skills')", "Add skill"),
 
       projects: () =>
         window.state.projects.map((p, i) => `
@@ -820,21 +839,36 @@
         + addBtn("window.state.references.push({name:'',role:'',phone:'',email:'',photo:''}); go('references')", "Add reference"),
 
       gallery: () =>
+        `<div id="galleryGroupsWrap">` +
         window.state.gallery.map((grp, i) => `
-          <div class="list-item">
-            <div class="head"><span>Gallery group ${i + 1}</span>
+          <div class="list-item" draggable="true" data-drag-group="${i}"
+               ondragstart="dragGroupStart(event,${i})"
+               ondragover="dragGroupOver(event,${i})"
+               ondragleave="dragGroupLeave(event)"
+               ondrop="dragGroupDrop(event,${i})">
+            <div class="head">
+              <span><span class="drag-handle" title="Drag to reorder">⠿</span> Gallery group ${i + 1}</span>
               <button class="btn danger small" onclick="window.state.gallery.splice(${i},1); go('gallery')">Remove group</button>
             </div>
             ${fText("Caption", `gallery.${i}.caption`)}
-            <label class="f">Images</label>
+            <label class="f">Images <span style="color:var(--muted);font-weight:400">(drag to reorder)</span></label>
+            <div id="galImgs${i}">
             ${grp.images.map((im, j) => `
-              <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+              <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"
+                   draggable="true" data-drag-img="${i}-${j}"
+                   ondragstart="dragImgStart(event,${i},${j})"
+                   ondragover="dragImgOver(event,${i},${j})"
+                   ondragleave="dragImgLeave(event)"
+                   ondrop="dragImgDrop(event,${i},${j})">
+                <span class="drag-handle" title="Drag to reorder">⠿</span>
                 ${fImg("", `gallery.${i}.images.${j}`)}
                 <button class="btn danger small" style="flex:none;margin-top:12px" onclick="window.state.gallery[${i}].images.splice(${j},1); go('gallery')">✕</button>
               </div>`).join("")}
+            </div>
             <button class="btn ghost small" onclick="window.state.gallery[${i}].images.push(''); go('gallery')">+ Add image</button>
-          </div>`).join("")
-        + addBtn("window.state.gallery.push({caption:'New group',images:['']}); go('gallery')", "Add gallery group"),
+          </div>`).join("") +
+        `</div>` +
+        addBtn("window.state.gallery.push({caption:'New group',images:['']}); go('gallery')", "Add gallery group"),
 
       documents: () => `
         <div class="card"><h3>Documents</h3>
@@ -963,21 +997,106 @@
       host.innerHTML = "";
       slides.forEach((src, i) => {
         const wrap = document.createElement("div");
-        wrap.style.cssText = "display:flex;gap:10px;align-items:center;margin-bottom:12px";
-        wrap.innerHTML = fImg("", `profile.heroSlides.${i}`);
+        wrap.style.cssText = "display:flex;gap:10px;align-items:center;margin-bottom:12px;";
+        wrap.setAttribute("draggable", "true");
+        wrap.setAttribute("data-drag-slide", i);
+        wrap.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text/plain", i);
+          wrap.classList.add("dragging");
+        });
+        wrap.addEventListener("dragend", () => wrap.classList.remove("dragging"));
+        wrap.addEventListener("dragover", e => { e.preventDefault(); wrap.classList.add("drag-over"); });
+        wrap.addEventListener("dragleave", () => wrap.classList.remove("drag-over"));
+        wrap.addEventListener("drop", e => {
+          e.preventDefault();
+          wrap.classList.remove("drag-over");
+          const from = parseInt(e.dataTransfer.getData("text/plain"), 10);
+          const to   = i;
+          if (from === to) return;
+          const arr = window.state.profile.heroSlides;
+          const [moved] = arr.splice(from, 1);
+          arr.splice(to, 0, moved);
+          markDirty();
+          renderHeroList();
+        });
+        const handle = document.createElement("span");
+        handle.className = "drag-handle";
+        handle.title = "Drag to reorder";
+        handle.textContent = "⠿";
+        wrap.appendChild(handle);
+        const pickerDiv = document.createElement("div");
+        pickerDiv.style.flex = "1";
+        pickerDiv.innerHTML = fImg("", `profile.heroSlides.${i}`);
+        wrap.appendChild(pickerDiv);
         const del = document.createElement("button");
         del.className = "btn danger small";
         del.style.flexShrink = "0";
-        del.textContent = "✕ Remove";
+        del.textContent = "✕";
+        del.setAttribute("aria-label", "Remove slide " + (i + 1));
         del.onclick = () => { window.state.profile.heroSlides.splice(i, 1); go("profile"); };
         wrap.appendChild(del);
         host.appendChild(wrap);
       });
       /* Wire the pickers that were just appended */
       host.querySelectorAll("[data-bind-path]").forEach(el => {
-        el.addEventListener("input", () => setP(el.dataset.bindPath, el.value));
+        el.addEventListener("input", () => { setP(el.dataset.bindPath, el.value); markDirty(); });
+      });
+      host.querySelectorAll("[data-imgsel-path]").forEach(sel => {
+        const path = sel.dataset.imgselPath;
+        const row  = sel.parentElement;
+        const txt  = row.querySelector("input");
+        const img  = row.querySelector("img");
+        sel.addEventListener("change", () => {
+          if (sel.value !== "__custom") { txt.value = sel.value; setP(path, sel.value); img.src = sel.value; markDirty(); }
+          else txt.focus();
+        });
+        txt.addEventListener("input", () => { setP(path, txt.value); img.src = txt.value; markDirty(); });
       });
     }
+
+    /* ================================================================
+       DRAG-TO-REORDER — gallery groups (item 15)
+       ================================================================ */
+    let _dragGroupFrom = null;
+    function dragGroupStart(e, i)   { _dragGroupFrom = i; e.currentTarget.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; }
+    function dragGroupOver(e, i)    { e.preventDefault(); if (_dragGroupFrom !== i) e.currentTarget.classList.add("drag-over"); }
+    function dragGroupLeave(e)      { e.currentTarget.classList.remove("drag-over"); }
+    function dragGroupDrop(e, to)   {
+      e.preventDefault(); e.currentTarget.classList.remove("drag-over");
+      e.currentTarget.classList.remove("dragging");
+      if (_dragGroupFrom === null || _dragGroupFrom === to) return;
+      const arr = window.state.gallery;
+      const [moved] = arr.splice(_dragGroupFrom, 1);
+      arr.splice(to, 0, moved);
+      _dragGroupFrom = null;
+      markDirty(); go("gallery");
+    }
+    window.dragGroupStart = dragGroupStart;
+    window.dragGroupOver  = dragGroupOver;
+    window.dragGroupLeave = dragGroupLeave;
+    window.dragGroupDrop  = dragGroupDrop;
+
+    /* ================================================================
+       DRAG-TO-REORDER — gallery images within a group (item 15)
+       ================================================================ */
+    let _dragImgFrom = null; // {gi, j}
+    function dragImgStart(e, gi, j)  { _dragImgFrom = {gi, j}; e.currentTarget.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; }
+    function dragImgOver(e, gi, j)   { e.preventDefault(); if (!_dragImgFrom || (_dragImgFrom.gi === gi && _dragImgFrom.j === j)) return; e.currentTarget.classList.add("drag-over"); }
+    function dragImgLeave(e)         { e.currentTarget.classList.remove("drag-over"); }
+    function dragImgDrop(e, gi, j)   {
+      e.preventDefault(); e.currentTarget.classList.remove("drag-over");
+      if (!_dragImgFrom || (_dragImgFrom.gi === gi && _dragImgFrom.j === j)) return;
+      if (_dragImgFrom.gi !== gi) return; // only within same group for now
+      const imgs = window.state.gallery[gi].images;
+      const [moved] = imgs.splice(_dragImgFrom.j, 1);
+      imgs.splice(j, 0, moved);
+      _dragImgFrom = null;
+      markDirty(); go("gallery");
+    }
+    window.dragImgStart = dragImgStart;
+    window.dragImgOver  = dragImgOver;
+    window.dragImgLeave = dragImgLeave;
+    window.dragImgDrop  = dragImgDrop;
 
     /* ================================================================
        GITHUB PUBLISH
@@ -1030,6 +1149,7 @@
         status.style.color = "var(--ok)";
         status.textContent = "✓ Published. GitHub Pages will rebuild in ~30 seconds.";
         markClean();
+        hideUnpublishedBadge();
       } catch (e) {
         if (e.message === "token_rejected") {
           status.style.color = "var(--danger)"; status.textContent = "Token rejected — check the token and repo permissions.";
@@ -1090,6 +1210,7 @@ function saveSiteData(data) {
         toast("Downloaded site-data.js. Set a Site URL in Data & publish to also generate sitemap.xml.");
       }
       markClean();
+      hideUnpublishedBadge();
     }
 
     function exportJSON() {

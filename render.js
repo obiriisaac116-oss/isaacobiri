@@ -177,12 +177,24 @@ function generateRobotsTxt(d) {
 /* ================================================================
    CROSS-TAB SYNC
    Any page that defines window.renderPage gets re-run when
-   another tab saves admin changes.
+   another tab saves admin changes. Debounced at 300ms so rapid
+   saves (e.g. typing in a textarea) don't thrash the DOM.
    ================================================================ */
 function syncAcrossTabs() {
+  let debounceTimer = null;
   window.addEventListener("storage", e => {
-    if (e.key === "portfolio-content" && typeof window.renderPage === "function") {
+    if (e.key !== "portfolio-content") return;
+    if (typeof window.renderPage !== "function") return;
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      /* Item 14: show a specific toast about what page updated */
+      const toastEl = document.getElementById("toast");
+      if (toastEl) {
+        toastEl.textContent = "✓ Content updated from admin — page refreshed.";
+        toastEl.classList.add("show");
+        setTimeout(() => toastEl.classList.remove("show"), 3000);
+      }
       window.renderPage();
-    }
+    }, 300);
   });
 }

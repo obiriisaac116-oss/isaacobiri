@@ -280,6 +280,88 @@
     .reveal.in { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
 
+    /* ── 3: Scroll progress bar ── */
+    .scroll-bar {
+      position: fixed; top: 0; left: 0; height: 3px; z-index: 200;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 0%; transition: width .1s linear; pointer-events: none;
+    }
+
+    /* ── 2: Skill bar animation ── */
+    .skill .bar i { width: 0 !important; transition: width .7s cubic-bezier(.4,0,.2,1); }
+    .skill.animated .bar i { width: var(--bar-w) !important; }
+
+    /* ── 4: Gallery caption hover ── */
+    .gallery-item figcaption {
+      opacity: 0; transform: translateY(6px);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .gallery-item:hover figcaption,
+    .gallery-item:focus-within figcaption { opacity: 1; transform: none; }
+
+    /* ── 5: Project image zoom on hover ── */
+    .project img { transition: transform .35s ease; }
+    .project:hover img { transform: scale(1.045); }
+
+    /* ── 1: Gallery lightbox ── */
+    .lightbox-overlay {
+      display: none; position: fixed; inset: 0; z-index: 300;
+      background: rgba(0,0,0,.92); align-items: center; justify-content: center;
+      flex-direction: column; gap: 12px;
+    }
+    .lightbox-overlay.open { display: flex; }
+    .lightbox-overlay img {
+      max-width: min(92vw, 1100px); max-height: 80vh;
+      object-fit: contain; border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    }
+    .lightbox-caption { color: #e2e8f0; font-size: 14px; letter-spacing: .3px; }
+    .lb-close {
+      position: fixed; top: 18px; right: 18px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+      color: #fff; width: 40px; height: 40px; border-radius: 50%;
+      font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .lb-close:hover { background: rgba(255,255,255,.22); }
+    .lb-prev, .lb-next {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+      color: #fff; width: 44px; height: 44px; border-radius: 50%;
+      font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .lb-prev:hover, .lb-next:hover { background: rgba(255,255,255,.22); }
+    .lb-prev { left: 16px; }
+    .lb-next { right: 16px; }
+    .lb-counter { color: #94a3b8; font-size: 13px; }
+    .gallery-item { cursor: zoom-in; }
+    @media (prefers-reduced-motion: reduce) { .lightbox-overlay, .lb-prev, .lb-next, .lb-close { transition: none; } }
+
+    /* ── 9: Contact textarea character count ── */
+    .char-count { font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; }
+    .char-count.warn { color: #d97706; }
+    .char-count.over { color: var(--danger, #dc2626); }
+
+    /* ── 10: PDF inline preview ── */
+    .doc-preview-wrap { display: none; margin-top: 10px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .doc-preview-wrap.open { display: block; }
+    .doc-preview-wrap iframe { width: 100%; height: 480px; border: 0; display: block; }
+
+    /* ── 11: Skill tooltip ── */
+    .skill { position: relative; }
+    .skill-tip {
+      display: none; position: absolute; bottom: calc(100% + 8px); left: 50%;
+      transform: translateX(-50%); background: var(--ink); color: #fff;
+      font-size: 12.5px; padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+      pointer-events: none; z-index: 10; max-width: 220px; white-space: normal; text-align: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,.18);
+    }
+    .skill-tip::after {
+      content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      border: 5px solid transparent; border-top-color: var(--ink);
+    }
+    .skill:hover .skill-tip,
+    .skill:focus-within .skill-tip { display: block; }
+
     .to-top {
       position: fixed; right: 18px; bottom: 18px; z-index: 40;
       width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border);
@@ -394,9 +476,10 @@
       .wrap { padding-inline: 16px; }
       .header-inner { min-height: 66px; }
       .brand span { max-width: 190px; }
-      .job-hero { margin-top: 22px; padding: 27px 21px; border-radius: 22px; gap: 22px; }
-      .job-hero h1 { font-size: clamp(36px, 11vw, 48px); }
-      .job-hero .headshot { justify-self: start; width: 126px; height: 126px; border-radius: 22px; }
+      /* item 6: hero headshot stays left-aligned and doesn't overflow on tiny phones */
+      .job-hero { margin-top: 22px; padding: 24px 18px; border-radius: 20px; gap: 18px; grid-template-columns: 1fr; }
+      .job-hero h1 { font-size: clamp(32px, 10vw, 44px); }
+      .job-hero .headshot { justify-self: center; width: 120px; height: 120px; border-radius: 18px; }
       .hero-ctas .btn { flex: 1 1 auto; text-align: center; }
       .hero-slider { height: 265px; border-radius: 18px; }
       .card { padding: 19px; }
@@ -407,6 +490,14 @@
       .doc .title { min-width: 0; }
       .to-top { right: 14px; bottom: 14px; }
     }
+    /* item 6: extra-small phones (< 380px) */
+    @media (max-width: 380px) {
+      .job-hero h1 { font-size: 28px; }
+      .job-hero .headshot { width: 100px; height: 100px; }
+      .hero-ctas { gap: 8px; }
+      .hero-ctas .btn { font-size: 13px; padding: 9px 12px; }
+      .strengths { grid-template-columns: 1fr; }
+    }
     @media print {
       body { background: #fff; }
       .job-hero, .card, .tl-item, .project, .ref, .doc, .skill { box-shadow: none; }
@@ -416,6 +507,20 @@
 
 <body>
   <a class="skip-link" href="#home">Skip to main content</a>
+  <!-- 3: scroll progress bar -->
+  <div class="scroll-bar" id="scrollBar" aria-hidden="true"></div>
+
+  <!-- 1: gallery lightbox -->
+  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <button class="lb-close" id="lbClose" aria-label="Close photo viewer">✕</button>
+    <button class="lb-prev" id="lbPrev" aria-label="Previous photo">‹</button>
+    <img id="lbImg" src="" alt="">
+    <div style="display:flex;align-items:center;gap:14px">
+      <span class="lightbox-caption" id="lbCaption"></span>
+      <span class="lb-counter" id="lbCounter"></span>
+    </div>
+    <button class="lb-next" id="lbNext" aria-label="Next photo">›</button>
+  </div>
 
   <!-- Item 7: noscript fallback -->
   <noscript>
@@ -604,7 +709,8 @@
               <input type="text" name="subject" placeholder="Subject" required aria-label="Subject">
               <input type="email" name="email" placeholder="Email" required autocomplete="email" aria-label="Your email">
               <input type="tel" name="phone" placeholder="Phone (optional)" autocomplete="tel" aria-label="Your phone (optional)">
-              <textarea name="message" placeholder="Your message..." required aria-label="Your message"></textarea>
+              <textarea name="message" placeholder="Your message..." required aria-label="Your message" maxlength="1000" id="msgArea"></textarea>
+              <div class="char-count" id="charCount" aria-live="polite">0 / 1000</div>
               <div class="form-actions">
                 <button type="reset" class="btn ghost">Reset</button>
                 <button type="submit" class="btn">Send message</button>
@@ -776,12 +882,17 @@
         </div>` : "";
       document.getElementById("expTimeline").innerHTML = tlExp + tlLead + tlComm;
 
-      /* ---- skills ---- */
-      document.getElementById("skillsGrid").innerHTML = (data.skills || []).map(s => `
-        <div class="skill">
-          <div class="row"><span>${esc(s.name)}</span><span>${Number(s.level)}%</span></div>
-          <div class="bar"><i style="width:${Math.max(0, Math.min(100, Number(s.level) || 0))}%"></i></div>
-        </div>`).join("");
+      /* ---- skills (item 2: animated bars, item 11: tooltips) ---- */
+      document.getElementById("skillsGrid").innerHTML = (data.skills || []).map(s => {
+        const pct = Math.max(0, Math.min(100, Number(s.level) || 0));
+        const tip = s.context ? `<div class="skill-tip">${esc(s.context)}</div>` : "";
+        return `
+        <div class="skill" role="meter" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(s.name)} — ${pct}%" style="--bar-w:${pct}%">
+          ${tip}
+          <div class="row"><span>${esc(s.name)}</span><span>${pct}%</span></div>
+          <div class="bar"><i style="width:0%"></i></div>
+        </div>`;
+      }).join("");
 
       /* ---- projects ---- */
       document.getElementById("projectsGrid").innerHTML = (data.projects || []).map((p, i) => {
@@ -809,45 +920,63 @@
           </div>
         </div>`).join("");
 
-      /* ---- gallery (real <img> elements for a11y + SEO + native lazy load) ---- */
+      /* ---- gallery (items 1 & 4: lightbox + caption hover) ---- */
       const galleryGrid = document.getElementById("galleryGrid");
       galleryGrid.innerHTML = "";
       (window.__galTimers || []).forEach(clearInterval);
       window.__galTimers = [];
-      (data.gallery || []).forEach(group => {
+      /* Build flat list of all gallery images for lightbox navigation */
+      window.__lbImages = [];
+      (data.gallery || []).forEach((group, gi) => {
         const item = document.createElement("figure");
         item.className = "gallery-item";
-        group.images.forEach((src, i) => {
+        item.setAttribute("tabindex", "0");
+        item.setAttribute("role", "button");
+        item.setAttribute("aria-label", "View " + (group.caption || "photo"));
+        group.images.forEach((src, ii) => {
           const img = document.createElement("img");
           img.src = src;
           img.alt = group.caption || "Gallery photo";
           img.loading = "lazy";
           img.width = 460;
           img.height = 190;
-          if (i === 0) img.classList.add("on");
+          if (ii === 0) img.classList.add("on");
           item.appendChild(img);
+          window.__lbImages.push({ src, caption: group.caption || "" });
         });
         const cap = document.createElement("figcaption");
         cap.textContent = group.caption;
         item.appendChild(cap);
         const slides = item.querySelectorAll("img");
-        let gi = 0;
+        let idx = 0;
         if (slides.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           window.__galTimers.push(setInterval(() => {
-            slides[gi].classList.remove("on");
-            gi = (gi + 1) % slides.length;
-            slides[gi].classList.add("on");
+            slides[idx].classList.remove("on");
+            idx = (idx + 1) % slides.length;
+            slides[idx].classList.add("on");
           }, 3500));
         }
+        /* Open lightbox to first image of this group */
+        const lbIdx = window.__lbImages.length - group.images.length;
+        const openLb = () => openLightbox(lbIdx);
+        item.addEventListener("click", openLb);
+        item.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLb(); } });
         galleryGrid.appendChild(item);
       });
 
       /* ---- documents ---- */
+      /* ---- documents (item 10: inline PDF preview) ---- */
       document.getElementById("docsList").innerHTML = (data.documents || []).map((d, i) => `
-        <div class="doc">
+        <div class="doc" style="flex-wrap:wrap">
           <div class="n">${i + 1}</div>
           <div class="title">${esc(d.title)}</div>
-          <a href="${esc(safeHref(d.file))}" target="_blank" rel="noopener noreferrer" class="btn ghost small">View</a>
+          <div style="display:flex;gap:6px;flex:none">
+            <button class="btn ghost small" onclick="toggleDocPreview(${i})" aria-expanded="false" id="docBtn${i}">Preview</button>
+            <a href="${esc(safeHref(d.file))}" target="_blank" rel="noopener noreferrer" class="btn ghost small">Open ↗</a>
+          </div>
+          <div class="doc-preview-wrap" id="docPreview${i}">
+            <iframe src="${esc(safeHref(d.file))}" title="${esc(d.title)}" loading="lazy"></iframe>
+          </div>
         </div>`).join("");
 
       /* ---- contact ---- */
@@ -1006,6 +1135,96 @@
       if (slideFigs.length > 1 && e.key === "ArrowRight") showSlide((slideIdx + 1) % slideFigs.length, true);
     });
 
+    /* ══════════════════════════════════════════════
+       Item 1: Gallery lightbox
+    ══════════════════════════════════════════════ */
+    let lbIdx = 0;
+    function openLightbox(i) {
+      const imgs = window.__lbImages || [];
+      if (!imgs.length) return;
+      lbIdx = ((i % imgs.length) + imgs.length) % imgs.length;
+      const { src, caption } = imgs[lbIdx];
+      document.getElementById("lbImg").src = src;
+      document.getElementById("lbImg").alt = caption;
+      document.getElementById("lbCaption").textContent = caption;
+      document.getElementById("lbCounter").textContent = (lbIdx + 1) + " / " + imgs.length;
+      document.getElementById("lightbox").classList.add("open");
+      document.getElementById("lbClose").focus();
+      document.body.style.overflow = "hidden";
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    document.getElementById("lbPrev").addEventListener("click", () => openLightbox(lbIdx - 1));
+    document.getElementById("lbNext").addEventListener("click", () => openLightbox(lbIdx + 1));
+    document.getElementById("lightbox").addEventListener("click", e => { if (e.target === e.currentTarget) closeLightbox(); });
+    document.addEventListener("keydown", e => {
+      if (!document.getElementById("lightbox").classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") openLightbox(lbIdx - 1);
+      if (e.key === "ArrowRight") openLightbox(lbIdx + 1);
+    });
+
+    /* ══════════════════════════════════════════════
+       Item 2: Skill bar animation on scroll
+    ══════════════════════════════════════════════ */
+    function animateSkills() {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add("animated");
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.3 });
+      document.querySelectorAll(".skill").forEach(el => io.observe(el));
+    }
+    if ("IntersectionObserver" in window) animateSkills();
+    else document.querySelectorAll(".skill").forEach(el => el.classList.add("animated"));
+
+    /* ══════════════════════════════════════════════
+       Item 3: Scroll progress bar
+    ══════════════════════════════════════════════ */
+    const scrollBar = document.getElementById("scrollBar");
+    function updateScrollBar() {
+      const el = document.documentElement;
+      const pct = el.scrollTop / (el.scrollHeight - el.clientHeight) * 100;
+      scrollBar.style.width = Math.min(100, pct) + "%";
+    }
+    window.addEventListener("scroll", updateScrollBar, { passive: true });
+
+    /* ══════════════════════════════════════════════
+       Item 9: Contact textarea character count
+    ══════════════════════════════════════════════ */
+    const msgArea = document.getElementById("msgArea");
+    const charCount = document.getElementById("charCount");
+    if (msgArea && charCount) {
+      msgArea.addEventListener("input", () => {
+        const len = msgArea.value.length;
+        const max = parseInt(msgArea.getAttribute("maxlength") || "1000", 10);
+        charCount.textContent = len + " / " + max;
+        charCount.className = "char-count" + (len > max * 0.9 ? " warn" : "") + (len >= max ? " over" : "");
+      });
+    }
+
+    /* ══════════════════════════════════════════════
+       Item 10: PDF inline preview toggle
+    ══════════════════════════════════════════════ */
+    function toggleDocPreview(i) {
+      const wrap = document.getElementById("docPreview" + i);
+      const btn  = document.getElementById("docBtn" + i);
+      if (!wrap) return;
+      const isOpen = wrap.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
+      btn.textContent = isOpen ? "Hide" : "Preview";
+    }
+    window.toggleDocPreview = toggleDocPreview;
+
+    /* ══════════════════════════════════════════════
+       Item 17: Debounce storage events (300ms)
+    ══════════════════════════════════════════════ */
     syncAcrossTabs();
 
     /* ---- service worker (offline + PWA) ---- */

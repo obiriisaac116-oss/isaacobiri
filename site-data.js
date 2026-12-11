@@ -195,27 +195,33 @@ const DEFAULT_DATA = {
   "skills": [
     {
       "name": "HTML & CSS",
-      "level": 85
+      "level": 85,
+      "context": "Built multiple responsive sites including this portfolio"
     },
     {
       "name": "JavaScript",
-      "level": 75
+      "level": 75,
+      "context": "Vanilla JS, DOM manipulation, async/fetch, PWA"
     },
     {
       "name": "SQL",
-      "level": "79"
+      "level": "79",
+      "context": "Database Concepts course + Database Workshop (Accra, 2024)"
     },
     {
       "name": "R & RStudio",
-      "level": 72
+      "level": 72,
+      "context": "Statistical analysis and data visualisation coursework"
     },
     {
       "name": "Computer Hardware",
-      "level": 80
+      "level": 80,
+      "context": "Hardware maintenance and troubleshooting from coursework"
     },
     {
       "name": "Excel",
-      "level": "80"
+      "level": "80",
+      "context": "Data entry, spreadsheets and reporting"
     }
   ],
   "projects": [

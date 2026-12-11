@@ -86,6 +86,15 @@
     }
     .printbar .back { background: #fff; color: var(--ink); border: 1px solid var(--line); }
 
+    /* item 7: sticky back-to-top for CV */
+    .cv-to-top {
+      display: none; position: fixed; bottom: 20px; right: 20px;
+      background: var(--accent); color: #fff; border: 0; border-radius: 10px;
+      padding: 10px 16px; font: 700 13px inherit; cursor: pointer; z-index: 10;
+      box-shadow: 0 4px 14px rgba(109,40,217,.3);
+    }
+    .cv-to-top.show { display: block; }
+
     @media print {
       body { background: #fff; }
       .sheet { margin: 0; max-width: none; box-shadow: none; padding: 8mm 10mm; }
@@ -253,6 +262,15 @@
 
     renderPage();
     syncAcrossTabs();
+
+    /* item 7: CV sticky back-to-top */
+    const cvTop = document.createElement("button");
+    cvTop.className = "cv-to-top";
+    cvTop.setAttribute("aria-label", "Back to top");
+    cvTop.textContent = "↑ Top";
+    document.body.appendChild(cvTop);
+    window.addEventListener("scroll", () => cvTop.classList.toggle("show", window.scrollY > 500), { passive: true });
+    cvTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   </script>
 </body>
 
