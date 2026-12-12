@@ -5,3 +5,13 @@ documents/
 # OS / editor noise
 .DS_Store
 Thumbs.db
+
+# Backup/editor stray files
+*.save
+sitemap.xml.save
+
+# Original photos stay local; only optimized copies under images/opt/ (and admin uploads) are deployed.
+/images/*
+!/images/opt/
+!/images/opt/**
+!/images/uploads/

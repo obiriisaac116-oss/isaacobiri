@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Syntax-check JavaScript
+        run: |
+          for f in site-data.js render.js app.js cv.js project.js sw.js; do
+            echo "node --check $f"
+            node --check "$f"
+          done
+      - name: Site checks (links, images, manifest, CSP hygiene)
+        run: python3 scripts/check_site.py

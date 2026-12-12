@@ -4,505 +4,29 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' https://gc.zgo.at https://*.goatcounter.com; connect-src 'self' https://api.github.com https://formspree.io https://web3forms.com https://*.goatcounter.com; frame-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src 'self' data:">
   <title>Isaac Obiri — Portfolio</title>
   <meta name="theme-color" content="#5b43c5" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <style>
-    :root {
-      --accent: #6d28d9;
-      --accent-2: #0891b2;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --bg: #f6f7fb;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --maxw: 1120px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, .07);
-      --radius: 14px;
-      --focus: 0 0 0 3px rgba(109, 40, 217, .35);
-    }
-
-    * { box-sizing: border-box; margin: 0; }
-
-    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-    }
-
-    body {
-      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.6;
-    }
-
-    img { max-width: 100%; display: block; }
-    a { color: var(--accent); text-decoration: none; }
-    ul { padding-left: 20px; }
-
-    :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
-
-    .skip-link {
-      position: absolute; left: -9999px; top: 8px; z-index: 100;
-      background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700;
-    }
-    .skip-link:focus { left: 8px; }
-    .sr-only { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-
-    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
-
-    /* ---------- header ---------- */
-    header.site-header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(246, 247, 251, .88);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
-    .brand strong { display: block; font-size: 17px; }
-    .brand span { font-size: 12.5px; color: var(--muted); display: block; max-width: 280px; }
-
-    nav.main-nav { display: flex; gap: 4px; flex-wrap: wrap; }
-    nav.main-nav a {
-      padding: 8px 12px; border-radius: 8px; font-weight: 600;
-      color: var(--ink); font-size: 14px;
-    }
-    nav.main-nav a:hover { background: #ede9fe; color: var(--accent); }
-    nav.main-nav a[aria-current] { background: var(--accent); color: #fff; }
-
-    .menu-toggle {
-      display: none; border: 1px solid var(--border); background: #fff; border-radius: 10px;
-      padding: 9px 12px; cursor: pointer; align-items: center; gap: 7px; font: 600 13px inherit;
-    }
-    .menu-toggle .bars { display: inline-flex; flex-direction: column; gap: 3px; }
-    .menu-toggle .bars i { width: 16px; height: 2px; background: var(--ink); border-radius: 2px; display: block; }
-
-    /* ---------- hero banner ---------- */
-    .job-hero {
-      margin: 34px 0 8px;
-      padding: 34px 36px;
-      border-radius: 20px;
-      background:
-        radial-gradient(900px 300px at 90% -10%, rgba(8, 145, 178, .18), transparent 60%),
-        radial-gradient(700px 400px at -10% 110%, rgba(109, 40, 217, .16), transparent 55%),
-        #fff;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      display: grid;
-      grid-template-columns: 1fr 220px;
-      gap: 30px;
-      align-items: center;
-    }
-    .job-hero .headshot {
-      width: 200px; height: 200px; border-radius: 20px; object-fit: cover; justify-self: end;
-      border: 4px solid #fff; box-shadow: 0 12px 32px rgba(15, 23, 42, .18);
-    }
-    .job-hero h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 6px 0 2px; }
-    .hero-role { font-size: 17px; font-weight: 700; color: var(--accent); }
-    .avail { font-size: 13.5px; color: #16a34a; font-weight: 600; margin-top: 4px; }
-    .avail::before { content: "●"; margin-right: 6px; font-size: 10px; vertical-align: 1px; }
-    .hero-summary { max-width: 640px; color: #334155; font-size: 15.5px; margin-top: 12px; }
-    .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-    .strengths { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
-    .strengths li { font-size: 14px; color: #334155; display: flex; gap: 8px; align-items: flex-start; }
-    .strengths li::before { content: "✓"; color: var(--accent-2); font-weight: 800; flex: none; }
-
-    /* ---------- slider & layout ---------- */
-    .hero { display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; margin: 30px 0; align-items: start; }
-    .hero-slider { position: relative; border-radius: var(--radius); overflow: hidden; height: 400px; box-shadow: var(--shadow); background: #0f172a; }
-    .hero-slider img {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-      opacity: 0; transition: opacity 1s ease; margin: 0;
-    }
-    .hero-slider img.active { opacity: 1; }
-    .hero-slider .dots { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
-    .hero-slider .dots button {
-      width: 12px; height: 12px; border-radius: 50%; padding: 0;
-      border: 2px solid #fff; background: transparent; cursor: pointer;
-    }
-    .hero-slider .dots button.on { background: #fff; }
-    .hero-slider .dots button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-    .hero-side { display: flex; flex-direction: column; gap: 16px; }
-
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
-    .card h3 { margin-bottom: 10px; font-size: 17px; }
-    .pill { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: #ede9fe; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; letter-spacing: .4px; }
-
-    .btn {
-      display: inline-block; padding: 10px 18px; border-radius: 10px; border: 0;
-      cursor: pointer; font-weight: 700; font-size: 14px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff;
-    }
-    .btn:hover { filter: brightness(1.08); }
-    .btn.ghost { background: none; color: var(--accent); border: 1px solid var(--border); }
-    .btn.small { padding: 6px 12px; font-size: 12.5px; }
-    .project-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-
-    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin: 22px 0 0; }
-    .courses img { height: 150px; width: 100%; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
-    .courses ul { columns: 2; font-size: 14px; }
-
-    .calendar table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    .calendar th { text-align: left; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
-    .calendar td, .calendar th { padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    .calendar td:first-child { white-space: nowrap; font-weight: 600; }
-
-    .testimonials { display: flex; flex-direction: column; gap: 14px; }
-    .test { display: flex; gap: 12px; align-items: flex-start; }
-    .test img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none; }
-    .test p { margin: 0; font-size: 14px; color: #334155; }
-    .test strong { font-size: 14px; }
-
-    section { margin: 46px 0; }
-    .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; gap: 10px; }
-    .section-head h2 { font-size: 26px; }
-    .section-head .hint { color: var(--muted); font-size: 14px; }
-
-    .about-grid { display: grid; grid-template-columns: 260px 1fr; gap: 22px; }
-    .about-grid img.photo { border-radius: var(--radius); height: 100%; width: 100%; object-fit: cover; box-shadow: var(--shadow); }
-    .about-card h3 { margin-top: 16px; }
-    .about-card h3:first-child { margin-top: 0; }
-    .about-card ul, .about-card p { font-size: 14.5px; color: #334155; }
-
-    .timeline { display: flex; flex-direction: column; gap: 14px; }
-    .tl-item { display: grid; grid-template-columns: 150px 1fr; gap: 16px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
-    .tl-item .when { font-size: 13px; font-weight: 700; color: var(--accent); }
-    .tl-item .when .tag { display: block; margin-top: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .4px; color: #fff; background: var(--accent-2); border-radius: 999px; padding: 2px 9px; width: fit-content; }
-    .tl-item h3 { font-size: 16.5px; margin-bottom: 4px; }
-    .tl-item p { font-size: 14.5px; color: #334155; }
-
-    .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-    .skill { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-    .skill .row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
-    .skill .bar { height: 8px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
-    .skill .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
-    .project { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .2s, box-shadow .3s; }
-    .project:focus-within { outline: 3px solid rgba(109,40,217,.35); outline-offset: 3px; }
-    .project:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(15, 23, 42, .12); }
-    .project img { height: 170px; width: 100%; object-fit: cover; }
-    .project .body { padding: 14px 16px; }
-    .project h3 { font-size: 16px; margin-bottom: 6px; }
-    .project p { font-size: 14px; color: var(--muted); }
-
-    .refs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-    .ref { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .ref img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex: none; }
-    .ref small { color: var(--muted); font-size: 12.5px; display: block; line-height: 1.5; }
-
-    /* slider shimmer while images load */
-    .hero-slider::before {
-      content: ""; position: absolute; inset: 0; z-index: 1;
-      background: linear-gradient(90deg, #1e293b 0%, #334155 50%, #1e293b 100%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite;
-    }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    .hero-slider img { z-index: 2; }
-    .hero-slider .dots { z-index: 3; }
-
-    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-    .gallery-item {
-      position: relative; border-radius: var(--radius); overflow: hidden;
-      box-shadow: var(--shadow); background: #0f172a;
-      height: 190px; /* explicit height prevents CLS */
-    }
-    .gallery-item img {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; opacity: 0; transition: opacity .8s ease; margin: 0;
-    }
-    .gallery-item img.on { opacity: 1; }
-    .gallery-item figcaption { position: absolute; bottom: 0; left: 0; right: 0; z-index: 2; padding: 26px 12px 10px; font-size: 13px; color: #fff; text-align: center; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
-
-    .docs-list { display: flex; flex-direction: column; gap: 10px; }
-    .doc { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
-    .doc .n { width: 28px; height: 28px; border-radius: 8px; background: #ede9fe; color: var(--accent); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 13px; flex: none; }
-    .doc .title { flex: 1; font-size: 14.5px; }
-
-    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-    .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .contact-form input, .contact-form textarea { padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border); font-size: 14px; font-family: inherit; background: #fbfcfe; width: 100%; }
-    .contact-form input:focus, .contact-form textarea:focus { outline: 2px solid #c4b5fd; border-color: var(--accent); }
-    .contact-form textarea { grid-column: 1/3; min-height: 120px; resize: vertical; }
-    .form-actions { grid-column: 1/3; display: flex; gap: 10px; justify-content: flex-end; }
-    .form-note { grid-column: 1/3; font-size: 13px; color: var(--muted); }
-    .form-note.ok { color: #16a34a; font-weight: 600; }
-    .form-note.err { color: #dc2626; font-weight: 600; }
-    .contact-details { font-size: 14.5px; }
-    .contact-details .item { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; }
-    .contact-details .item .k { font-weight: 700; min-width: 70px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .4px; }
-    .copy-btn { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 4px 10px; font: 600 12px inherit; cursor: pointer; color: var(--accent); }
-
-    footer.site-footer { border-top: 1px solid var(--border); margin-top: 50px; padding: 26px 0 34px; }
-    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .socials { display: flex; gap: 14px; flex-wrap: wrap; }
-    .socials a { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
-    .socials a:hover { color: var(--accent); }
-    .socials img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
-    .footer-note { font-size: 13px; color: var(--muted); margin-top: 10px; }
-
-    /* ---- PWA install banner ---- */
-    .install-banner {
-      display: none; position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
-      z-index: 60; background: var(--ink); color: #fff;
-      border-radius: 16px; padding: 14px 20px; box-shadow: 0 8px 32px rgba(15,23,42,.28);
-      flex-direction: row; align-items: center; gap: 14px;
-      max-width: calc(100vw - 32px); width: 420px;
-      animation: slideUp .3s ease;
-    }
-    .install-banner.show { display: flex; }
-    @keyframes slideUp { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
-    .install-banner .ib-icon { font-size: 28px; flex: none; }
-    .install-banner .ib-text { flex: 1; }
-    .install-banner .ib-text strong { display: block; font-size: 14px; }
-    .install-banner .ib-text span { font-size: 12.5px; color: #94a3b8; }
-    .install-banner .ib-btns { display: flex; gap: 8px; flex: none; }
-    .install-banner .ib-install {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      color: #fff; border: 0; border-radius: 8px; padding: 8px 14px;
-      font: 700 13px inherit; cursor: pointer; white-space: nowrap;
-    }
-    .install-banner .ib-dismiss {
-      background: transparent; color: #94a3b8; border: 1px solid #334155;
-      border-radius: 8px; padding: 8px 10px; font: 600 13px inherit; cursor: pointer;
-    }
-    @media (max-width: 480px) {
-      .install-banner { flex-direction: column; align-items: flex-start; bottom: 80px; }
-      .install-banner .ib-btns { width: 100%; }
-      .install-banner .ib-install, .install-banner .ib-dismiss { flex: 1; text-align: center; }
-    }
-    .reveal.in { opacity: 1; transform: none; }
-    @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
-
-    /* ── 3: Scroll progress bar ── */
-    .scroll-bar {
-      position: fixed; top: 0; left: 0; height: 3px; z-index: 200;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      width: 0%; transition: width .1s linear; pointer-events: none;
-    }
-
-    /* ── 2: Skill bar animation ── */
-    .skill .bar i { width: 0 !important; transition: width .7s cubic-bezier(.4,0,.2,1); }
-    .skill.animated .bar i { width: var(--bar-w) !important; }
-
-    /* ── 4: Gallery caption hover ── */
-    .gallery-item figcaption {
-      opacity: 0; transform: translateY(6px);
-      transition: opacity .25s ease, transform .25s ease;
-    }
-    .gallery-item:hover figcaption,
-    .gallery-item:focus-within figcaption { opacity: 1; transform: none; }
-
-    /* ── 5: Project image zoom on hover ── */
-    .project img { transition: transform .35s ease; }
-    .project:hover img { transform: scale(1.045); }
-
-    /* ── 1: Gallery lightbox ── */
-    .lightbox-overlay {
-      display: none; position: fixed; inset: 0; z-index: 300;
-      background: rgba(0,0,0,.92); align-items: center; justify-content: center;
-      flex-direction: column; gap: 12px;
-    }
-    .lightbox-overlay.open { display: flex; }
-    .lightbox-overlay img {
-      max-width: min(92vw, 1100px); max-height: 80vh;
-      object-fit: contain; border-radius: 10px;
-      box-shadow: 0 24px 60px rgba(0,0,0,.5);
-    }
-    .lightbox-caption { color: #e2e8f0; font-size: 14px; letter-spacing: .3px; }
-    .lb-close {
-      position: fixed; top: 18px; right: 18px;
-      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
-      color: #fff; width: 40px; height: 40px; border-radius: 50%;
-      font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .lb-close:hover { background: rgba(255,255,255,.22); }
-    .lb-prev, .lb-next {
-      position: fixed; top: 50%; transform: translateY(-50%);
-      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
-      color: #fff; width: 44px; height: 44px; border-radius: 50%;
-      font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .lb-prev:hover, .lb-next:hover { background: rgba(255,255,255,.22); }
-    .lb-prev { left: 16px; }
-    .lb-next { right: 16px; }
-    .lb-counter { color: #94a3b8; font-size: 13px; }
-    .gallery-item { cursor: zoom-in; }
-    @media (prefers-reduced-motion: reduce) { .lightbox-overlay, .lb-prev, .lb-next, .lb-close { transition: none; } }
-
-    /* ── 9: Contact textarea character count ── */
-    .char-count { font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; }
-    .char-count.warn { color: #d97706; }
-    .char-count.over { color: var(--danger, #dc2626); }
-
-    /* ── 10: PDF inline preview ── */
-    .doc-preview-wrap { display: none; margin-top: 10px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
-    .doc-preview-wrap.open { display: block; }
-    .doc-preview-wrap iframe { width: 100%; height: 480px; border: 0; display: block; }
-
-    /* ── 11: Skill tooltip ── */
-    .skill { position: relative; }
-    .skill-tip {
-      display: none; position: absolute; bottom: calc(100% + 8px); left: 50%;
-      transform: translateX(-50%); background: var(--ink); color: #fff;
-      font-size: 12.5px; padding: 6px 10px; border-radius: 8px; white-space: nowrap;
-      pointer-events: none; z-index: 10; max-width: 220px; white-space: normal; text-align: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,.18);
-    }
-    .skill-tip::after {
-      content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
-      border: 5px solid transparent; border-top-color: var(--ink);
-    }
-    .skill:hover .skill-tip,
-    .skill:focus-within .skill-tip { display: block; }
-
-    .to-top {
-      position: fixed; right: 18px; bottom: 18px; z-index: 40;
-      width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border);
-      background: #fff; color: var(--accent); font-size: 18px; cursor: pointer;
-      box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .25s;
-    }
-    .to-top.show { opacity: 1; pointer-events: auto; }
-
-    .pwa-toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(8px);
-      background: var(--ink); color: #fff; font-size: 14px; padding: 12px 20px;
-      border-radius: 10px; opacity: 0; transition: .25s; pointer-events: none; z-index: 99;
-      white-space: nowrap; max-width: calc(100vw - 32px); text-align: center;
-    }
-    .pwa-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    @media (max-width: 940px) {
-      .menu-toggle { display: inline-flex; }
-      nav.main-nav {
-        display: none; position: absolute; top: 100%; left: 0; right: 0;
-        background: #fff; border-bottom: 1px solid var(--border);
-        flex-direction: column; padding: 10px 16px 14px; box-shadow: 0 12px 24px rgba(15,23,42,.08);
-      }
-      nav.main-nav.open { display: flex; }
-      nav.main-nav a { padding: 11px 8px; font-size: 15px; border-radius: 8px; }
-      .hero { grid-template-columns: 1fr; }
-      .info-grid, .about-grid, .contact-grid { grid-template-columns: 1fr; }
-      .about-grid img.photo { max-height: 320px; }
-      .contact-form { grid-template-columns: 1fr; }
-      .contact-form textarea, .form-actions, .form-note { grid-column: auto; }
-    }
-    @media (max-width: 760px) {
-      .job-hero { grid-template-columns: 1fr; padding: 24px 20px; }
-      .job-hero .headshot { justify-self: center; width: 150px; height: 150px; }
-      .strengths { grid-template-columns: 1fr; }
-      .tl-item { grid-template-columns: 1fr; gap: 6px; }
-    }
-
-    /* ---- Item 11: print styles ---- */
-    @media print {
-      .site-header, .menu-toggle, .to-top, .install-banner, .pwa-toast,
-      .hero-ctas, .hero-slider .dots, .form-actions, .copy-btn,
-      footer.site-footer nav, .btn { display: none !important; }
-      body { background: #fff; color: #000; font-size: 12pt; }
-      .wrap { max-width: none; padding: 0; }
-      .hero { grid-template-columns: 1fr; }
-      .job-hero { box-shadow: none; border: none; padding: 0 0 16px; background: none; grid-template-columns: 1fr; }
-      .job-hero .headshot { display: none; }
-      .card { box-shadow: none; border: 1px solid #ccc; }
-      .tl-item, .project, .ref, .doc, .skill { break-inside: avoid; }
-      section { break-before: auto; }
-      .gallery-item, #gallery { display: none; }
-      a[href]::after { content: " (" attr(href) ")"; font-size: 10pt; color: #555; }
-      a[href^="#"]::after, a[href^="javascript"]::after { content: ""; }
-    }
-
-    /* Refined portfolio visual system */
-    :root {
-      --accent: #5b43c5;
-      --accent-2: #0b8b83;
-      --ink: #172337;
-      --muted: #65738a;
-      --bg: #f5f7fb;
-      --border: #e3e8f0;
-      --shadow: 0 8px 28px rgba(29, 43, 66, .07);
-      --radius: 18px;
-    }
-    body { background: radial-gradient(ellipse at 12% 0, rgba(91,67,197,.07), transparent 28rem), var(--bg); }
-    header.site-header { background: rgba(250,251,253,.88); border-color: rgba(221,228,238,.85); }
-    .header-inner { min-height: 76px; }
-    .brand { min-width: 0; }
-    .brand img { border-radius: 13px; box-shadow: 0 4px 12px rgba(23,35,55,.12); }
-    nav.main-nav a { transition: color .18s ease, background .18s ease; }
-    nav.main-nav a[aria-current="page"] { background: #eeeafd; color: var(--accent); }
-    .job-hero { margin-top: 38px; padding: clamp(28px, 5vw, 54px); border-radius: 26px; background: radial-gradient(ellipse at 92% 8%, rgba(11,139,131,.12), transparent 35%), radial-gradient(ellipse at 0 100%, rgba(91,67,197,.12), transparent 40%), #fff; box-shadow: 0 18px 48px rgba(29,43,66,.09); }
-    .job-hero h1 { font-size: clamp(38px, 5.6vw, 60px); letter-spacing: -.045em; }
-    .hero-role { font-size: 18px; }
-    .hero-summary { max-width: 670px; font-size: 16px; line-height: 1.75; }
-    .job-hero .headshot { border-radius: 28px; box-shadow: 0 18px 36px rgba(23,35,55,.19); }
-    .pill { color: #5140aa; background: #f0edff; padding: 5px 12px; }
-    .btn { border-radius: 11px; box-shadow: 0 5px 14px rgba(91,67,197,.16); transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
-    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(91,67,197,.22); }
-    .btn.ghost { box-shadow: none; background: rgba(255,255,255,.72); }
-    .hero { grid-template-columns: minmax(0, 1.55fr) minmax(300px, .9fr); gap: 24px; margin: 34px 0; }
-    .hero-slider { height: clamp(310px, 38vw, 470px); border-radius: 22px; box-shadow: 0 14px 36px rgba(23,35,55,.13); }
-    .card { border-radius: 18px; padding: 24px; box-shadow: var(--shadow); }
-    .info-grid { gap: 18px; }
-    section { margin: 70px 0; }
-    .section-head { margin-bottom: 22px; }
-    .section-head h2 { font-size: clamp(25px, 3vw, 32px); letter-spacing: -.025em; }
-    .section-head .hint { max-width: 42%; text-align: right; }
-    .tl-item, .skill, .project, .ref, .doc { border-color: var(--border); box-shadow: 0 5px 18px rgba(29,43,66,.045); }
-    .tl-item { padding: 20px 22px; }
-    .skill { border-radius: 16px; padding: 18px; }
-    .project { border-radius: 18px; }
-    .project img { height: 190px; }
-    .project .body { padding: 20px; }
-    .project h3 { font-size: 18px; }
-    .gallery-item { border-radius: 18px; }
-    .doc { border-radius: 14px; padding: 14px 16px; }
-    .contact-grid { gap: 18px; }
-    .contact-form input, .contact-form textarea { border-radius: 11px; background: #fff; }
-    .contact-details .item { flex-wrap: wrap; }
-    footer.site-footer { margin-top: 76px; padding: 32px 0 40px; background: rgba(255,255,255,.5); }
-    @media (max-width: 940px) {
-      .hero { grid-template-columns: 1fr; }
-      .hero-slider { height: clamp(280px, 60vw, 420px); }
-      .section-head { align-items: flex-start; flex-direction: column; }
-      .section-head .hint { max-width: none; text-align: left; }
-    }
-    @media (max-width: 600px) {
-      .wrap { padding-inline: 16px; }
-      .header-inner { min-height: 66px; }
-      .brand span { max-width: 190px; }
-      /* item 6: hero headshot stays left-aligned and doesn't overflow on tiny phones */
-      .job-hero { margin-top: 22px; padding: 24px 18px; border-radius: 20px; gap: 18px; grid-template-columns: 1fr; }
-      .job-hero h1 { font-size: clamp(32px, 10vw, 44px); }
-      .job-hero .headshot { justify-self: center; width: 120px; height: 120px; border-radius: 18px; }
-      .hero-ctas .btn { flex: 1 1 auto; text-align: center; }
-      .hero-slider { height: 265px; border-radius: 18px; }
-      .card { padding: 19px; }
-      section { margin: 54px 0; }
-      .section-head { margin-bottom: 16px; }
-      .calendar td:first-child { white-space: normal; }
-      .doc { align-items: flex-start; }
-      .doc .title { min-width: 0; }
-      .to-top { right: 14px; bottom: 14px; }
-    }
-    /* item 6: extra-small phones (< 380px) */
-    @media (max-width: 380px) {
-      .job-hero h1 { font-size: 28px; }
-      .job-hero .headshot { width: 100px; height: 100px; }
-      .hero-ctas { gap: 8px; }
-      .hero-ctas .btn { font-size: 13px; padding: 9px 12px; }
-      .strengths { grid-template-columns: 1fr; }
-    }
-    @media print {
-      body { background: #fff; }
-      .job-hero, .card, .tl-item, .project, .ref, .doc, .skill { box-shadow: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="index.css">
+<meta name="description" content="Portfolio of Isaac Obiri, BTech IT student at Takoradi Technical University. Software, data pipelines and Linux. Open to internships and junior roles.">
+  <link rel="canonical" href="https://obiriisaac116-oss.github.io/isaacobiri/">
+  <meta property="og:title" data-static="1" content="Isaac Obiri — Data Engineer &amp; Linux Administrator">
+  <meta property="og:type" data-static="1" content="website">
+  <meta property="og:description" data-static="1" content="Portfolio of Isaac Obiri, BTech IT student at Takoradi Technical University. Software, data pipelines and Linux. Open to internships and junior roles.">
+  <meta property="og:url" data-static="1" content="https://obiriisaac116-oss.github.io/isaacobiri/">
+  <meta property="og:image" data-static="1" content="https://obiriisaac116-oss.github.io/isaacobiri/og-card.jpg">
+  <meta property="og:image:alt" data-static="1" content="Isaac Obiri portfolio">
+  <meta name="twitter:card" data-static="1" content="summary_large_image">
+  <meta name="twitter:title" data-static="1" content="Isaac Obiri — Data Engineer &amp; Linux Administrator">
+  <meta name="twitter:description" data-static="1" content="Portfolio of Isaac Obiri, BTech IT student at Takoradi Technical University. Software, data pipelines and Linux. Open to internships and junior roles.">
+  <meta name="twitter:image" data-static="1" content="https://obiriisaac116-oss.github.io/isaacobiri/og-card.jpg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Person","name":"Isaac Obiri","jobTitle":"Data Engineer & Linux Administrator","email":"Obiriisaac116@gmail.com","telephone":"+233 59 234 2667","address":{"@type":"PostalAddress","addressLocality":"Takoradi","addressCountry":"GH"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Takoradi Technical University"},"url":"https://obiriisaac116-oss.github.io/isaacobiri/","sameAs":["https://github.com/obiriisaac116-oss"]}
+  </script>
+  <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
@@ -528,14 +52,19 @@
       .noscript-bar { background: #fef3c7; border-bottom: 2px solid #f59e0b; padding: 12px 20px; font-family: system-ui, sans-serif; font-size: 14px; color: #78350f; text-align: center; }
     </style>
     <div class="noscript-bar" role="alert">
-      ⚠️ JavaScript is required to display this portfolio. Please enable JavaScript in your browser settings.
+      <strong>Isaac Obiri</strong> — Data Engineer &amp; Linux Administrator, Takoradi, Ghana.<br>
+      Email: <a href="mailto:Obiriisaac116@gmail.com">Obiriisaac116@gmail.com</a> ·
+      Phone: <a href="tel:+233592342667">+233 59 234 2667</a> ·
+      <a href="https://wa.me/233592342667">WhatsApp</a> ·
+      <a href="cv.html">View CV</a><br>
+      <span style="font-size:12.5px">Enable JavaScript for the full interactive portfolio.</span>
     </div>
   </noscript>
 
   <header class="site-header">
     <div class="wrap header-inner">
       <div class="brand">
-        <img id="brandLogo" src="images/opt/TTU_logo.webp" alt="Site logo">
+        <img id="brandLogo" src="images/opt/TTU_logo.webp" alt="Site logo" width="44" height="44">
         <div>
           <strong id="brandName">Isaac Obiri</strong>
           <span id="brandId"></span>
@@ -554,6 +83,7 @@
         <a href="#documents">Documents</a>
         <a href="#contact">Contact</a>
       </nav>
+      <a class="btn header-cta" href="cv.html">Download CV</a>
     </div>
   </header>
 
@@ -570,41 +100,17 @@
           <div class="hero-ctas">
             <a class="btn" href="#projects">View my work</a>
             <a class="btn ghost" href="cv.html">Download CV</a>
-            <a class="btn ghost" href="#contact">Contact me</a>
-            <a class="btn ghost" id="heroLinkedin" href="" target="_blank" rel="noopener" style="display:none">Connect on LinkedIn</a>
           </div>
-          <ul class="strengths" id="strengthsList"></ul>
+          <div class="proof-row" id="proofRow" aria-label="At a glance"></div>
         </div>
-        <img class="headshot" id="heroPhoto" src="images/opt/obiri.webp" alt="Portrait of Isaac Obiri" width="200" height="200" fetchpriority="high">
-      </div>
-
-      <div class="hero">
-        <div class="hero-slider" id="heroSlider" aria-label="Photo slideshow" aria-live="off">
-          <div class="dots" id="heroDots"></div>
-        </div>
-
-        <aside class="hero-side">
-          <div class="card">
-            <span class="pill">SUMMARY</span>
-            <p id="introText" style="font-size:14.5px;color:#334155;margin-top:4px"></p>
-            <div class="hero-ctas" style="margin-top:12px">
-              <a class="btn" href="#about">Read more</a>
-              <a class="btn ghost" href="#contact">Get in touch</a>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>What people say about my work ethic</h3>
-            <div class="testimonials" id="testimonials"></div>
-          </div>
-        </aside>
+        <img class="headshot" id="heroPhoto" src="images/opt/obiri.webp" srcset="images/opt/r/obiri-480.webp 480w, images/opt/obiri.webp 1280w" sizes="(max-width: 760px) 120px, 200px" alt="Portrait of Isaac Obiri" width="200" height="200" fetchpriority="high">
       </div>
 
       <!-- COURSES + CALENDAR -->
       <div class="info-grid">
         <div class="card courses">
           <h3>Coursework</h3>
-          <img id="aboutPhoto" src="images/opt/obiri.webp" alt="Isaac Obiri" loading="lazy" width="640" height="150">
+          <img id="aboutPhoto" src="images/opt/obiri.webp" srcset="images/opt/r/obiri-480.webp 480w, images/opt/obiri.webp 1280w" sizes="(max-width: 940px) 100vw, 520px" alt="Isaac Obiri" loading="lazy" width="640" height="150">
           <ul id="coursesList"></ul>
         </div>
 
@@ -620,11 +126,11 @@
       <!-- ABOUT -->
       <section id="about" class="reveal" aria-labelledby="aboutH">
         <div class="section-head">
-          <h2 id="aboutH">About Me</h2>
+          <div class="head-main"><span class="eyebrow">Background</span><h2 id="aboutH">About Me</h2></div>
           <div class="hint">Education &amp; background</div>
         </div>
         <div class="about-grid">
-          <img class="photo" id="aboutPhoto2" src="images/opt/obiri.webp" alt="Portrait of Isaac Obiri" loading="lazy">
+          <img class="photo" id="aboutPhoto2" src="images/opt/obiri.webp" srcset="images/opt/r/obiri-480.webp 480w, images/opt/obiri.webp 1280w" sizes="(max-width: 940px) 100vw, 260px" alt="Portrait of Isaac Obiri" loading="lazy" width="640" height="640">
           <div class="card about-card">
             <h3>Educational Qualifications</h3>
             <ul id="eduList"></ul>
@@ -634,7 +140,8 @@
             <p id="communityText"></p>
             <h3>Hobbies</h3>
             <p id="hobbiesText"></p>
-            <p style="font-size:13px;color:var(--muted);margin-top:14px">Student ID: <span id="studentIdSmall"></span> — Takoradi Technical University</p>
+            <h3>Key strengths</h3>
+            <ul class="strengths" id="strengthsList"></ul>
           </div>
         </div>
       </section>
@@ -642,25 +149,25 @@
       <!-- EXPERIENCE -->
       <section id="experience" class="reveal" aria-labelledby="expH">
         <div class="section-head">
-          <h2 id="expH">Experience</h2>
+          <div class="head-main"><span class="eyebrow">Career</span><h2 id="expH">Experience</h2></div>
           <div class="hint">Internships, leadership &amp; initiative</div>
         </div>
         <div class="timeline" id="expTimeline"></div>
       </section>
 
       <!-- SKILLS -->
-      <section id="skills" class="reveal" aria-labelledby="skillsH">
+      <section id="skills" class="section-band reveal" aria-labelledby="skillsH">
         <div class="section-head">
-          <h2 id="skillsH">Skills</h2>
+          <div class="head-main"><span class="eyebrow">Expertise</span><h2 id="skillsH">Skills</h2></div>
           <div class="hint">Technical proficiency at a glance</div>
         </div>
-        <div class="skills-grid" id="skillsGrid"></div>
+        <div class="skills-groups" id="skillsGrid"></div>
       </section>
 
       <!-- PROJECTS -->
       <section id="projects" class="reveal" aria-labelledby="projH">
         <div class="section-head">
-          <h2 id="projH">Projects</h2>
+          <div class="head-main"><span class="eyebrow">Portfolio</span><h2 id="projH">Projects</h2></div>
           <div class="hint">Academic &amp; personal work</div>
         </div>
         <div class="projects-grid" id="projectsGrid"></div>
@@ -669,16 +176,36 @@
       <!-- REFERENCES -->
       <section id="references" class="reveal" aria-labelledby="refsH">
         <div class="section-head">
-          <h2 id="refsH">References</h2>
+          <div class="head-main"><span class="eyebrow">Referees</span><h2 id="refsH">References</h2></div>
           <div class="hint">Referees with contact details</div>
         </div>
         <div class="refs" id="refsGrid"></div>
       </section>
 
-      <!-- GALLERY -->
-      <section id="gallery" class="reveal" aria-labelledby="galH">
+      <!-- TESTIMONIALS -->
+      <section id="testimonialsSec" class="section-band reveal" aria-labelledby="testiH">
         <div class="section-head">
-          <h2 id="galH">Photo Gallery</h2>
+          <div class="head-main"><span class="eyebrow">Kind words</span><h2 id="testiH">Testimonials</h2></div>
+          <div class="hint">What people say about my work ethic</div>
+        </div>
+        <div class="testimonials" id="testimonials"></div>
+      </section>
+
+      <!-- LIFE AT TTU (photo slider strip) -->
+      <section id="life" class="reveal" aria-labelledby="lifeH">
+        <div class="section-head">
+          <div class="head-main"><span class="eyebrow">Campus life</span><h2 id="lifeH">Life at TTU</h2></div>
+          <div class="hint">Events, leadership &amp; community</div>
+        </div>
+        <div class="hero-slider life-slider" id="heroSlider" aria-label="Photo slideshow" aria-live="off">
+          <div class="dots" id="heroDots"></div>
+        </div>
+      </section>
+
+      <!-- GALLERY -->
+      <section id="gallery" class="section-band reveal" aria-labelledby="galH">
+        <div class="section-head">
+          <div class="head-main"><span class="eyebrow">Moments</span><h2 id="galH">Photo Gallery</h2></div>
           <div class="hint">Photos of myself, friends &amp; family</div>
         </div>
         <div class="gallery-grid" id="galleryGrid"></div>
@@ -687,7 +214,7 @@
       <!-- DOCUMENTS -->
       <section id="documents" class="reveal" aria-labelledby="docsH">
         <div class="section-head">
-          <h2 id="docsH">Documents</h2>
+          <div class="head-main"><span class="eyebrow">Credentials</span><h2 id="docsH">Documents</h2></div>
           <div class="hint">Certificates, results &amp; supporting documents — click to view</div>
         </div>
         <div class="docs-list" id="docsList"></div>
@@ -696,7 +223,7 @@
       <!-- CONTACT -->
       <section id="contact" class="reveal" aria-labelledby="contactH">
         <div class="section-head">
-          <h2 id="contactH">Contact Me</h2>
+          <div class="head-main"><span class="eyebrow">Get in touch</span><h2 id="contactH">Contact Me</h2></div>
           <div class="hint">Use this form to reach out</div>
         </div>
         <div class="contact-grid">
@@ -704,15 +231,15 @@
             <div class="contact-form">
               <!-- Item 10: honeypot — bots fill this, humans don't see it -->
               <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
-              <label for="fName" class="sr-only">Your name</label>
-              <input type="text" id="fName" name="name" placeholder="Your name" required autocomplete="name">
-              <input type="text" name="subject" placeholder="Subject" required aria-label="Subject">
-              <input type="email" name="email" placeholder="Email" required autocomplete="email" aria-label="Your email">
-              <input type="tel" name="phone" placeholder="Phone (optional)" autocomplete="tel" aria-label="Your phone (optional)">
-              <textarea name="message" placeholder="Your message..." required aria-label="Your message" maxlength="1000" id="msgArea"></textarea>
+              <div class="field"><label class="field-label" for="fName">Your name</label><input type="text" id="fName" name="name" placeholder="Your name" required autocomplete="name"></div>
+              <div class="field"><label class="field-label" for="fSubject">Subject</label><input type="text" id="fSubject" name="subject" placeholder="Subject" required></div>
+              <div class="field"><label class="field-label" for="fEmail">Email</label><input type="email" id="fEmail" name="email" placeholder="Email" required autocomplete="email"></div>
+              <div class="field"><label class="field-label" for="fPhone">Phone (optional)</label><input type="tel" id="fPhone" name="phone" placeholder="Phone (optional)" autocomplete="tel"></div>
+              <div class="field field-wide"><label class="field-label" for="msgArea">Message</label><textarea name="message" placeholder="Your message..." required maxlength="1000" id="msgArea"></textarea></div>
               <div class="char-count" id="charCount" aria-live="polite">0 / 1000</div>
               <div class="form-actions">
                 <button type="reset" class="btn ghost">Reset</button>
+                <button type="button" class="btn whatsapp" id="waSend">Send via WhatsApp</button>
                 <button type="submit" class="btn">Send message</button>
               </div>
               <div class="form-note" id="formNote" role="status" aria-live="polite"></div>
@@ -720,11 +247,22 @@
           </form>
           <div class="card contact-details">
             <h3>Direct contact</h3>
-            <div class="item"><span class="k">Email</span><span id="cdEmail"></span>
+            <div class="item"><span class="k">Email</span><a id="cdEmail" href="mailto:Obiriisaac116@gmail.com">Obiriisaac116@gmail.com</a>
               <button class="copy-btn" id="copyEmail" type="button" aria-label="Copy email address">Copy</button></div>
-            <div class="item"><span class="k">Phone</span><span id="cdPhone"></span></div>
-            <div class="item"><span class="k">Location</span><span id="cdLocation"></span></div>
+            <div class="item"><span class="k">Phone</span><a id="cdPhone" href="tel:+233592342667">+233 59 234 2667</a></div>
+            <div class="item"><span class="k">WhatsApp</span><a id="cdWhatsApp" href="https://wa.me/233592342667" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+            <div class="item"><span class="k">Location</span><span id="cdLocation">Takoradi, Ghana</span></div>
           </div>
+        </div>
+      </section>
+      <!-- CTA BAND -->
+      <section class="cta-band reveal" aria-labelledby="ctaH">
+        <h2 id="ctaH">Let’s work together</h2>
+        <p>Open to internships and junior roles in data, software and IT support. The fastest way to reach me is email or WhatsApp — I usually reply within a day.</p>
+        <div class="cta-row">
+          <a class="btn cta-white" href="mailto:Obiriisaac116@gmail.com">Email me</a>
+          <a class="btn whatsapp" href="https://wa.me/233592342667" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn cta-ghost" href="cv.html">Download CV</a>
         </div>
       </section>
     </main>
@@ -734,10 +272,10 @@
 
   <!-- PWA install banner -->
   <div class="install-banner" id="installBanner" role="complementary" aria-label="Install app">
-    <div class="ib-icon">📲</div>
+    <div class="ib-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
     <div class="ib-text">
       <strong>Add to your phone</strong>
-      <span>Install for quick access &amp; offline editing</span>
+      <span>Install for quick access, even when you’re offline</span>
     </div>
     <div class="ib-btns">
       <button class="ib-install" id="installBtn">Install</button>
@@ -754,6 +292,9 @@
         <span id="footId" style="font-weight:700"></span>
         <div class="footer-note" id="footSub"></div>
       </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a><a href="#home">Back to top ↑</a>
+      </nav>
       <div class="socials" id="socialsRow"></div>
       <div class="footer-note">© <span id="year"></span> <span id="footName2">Isaac Obiri</span>.</div>
     </div>
@@ -761,477 +302,7 @@
 
   <script src="site-data.js"></script>
   <script src="render.js"></script>
-  <script>
-    /* ---- module-scope slider state (must be before renderPage) ---- */
-    let slideIdx = 0;
-    let slideFigs = [], slideBtns = [], slideTimers = [];
-
-    function showSlide(i, manual) {
-      slideIdx = i;
-      slideFigs.forEach((f, j) => f.classList.toggle("active", j === i));
-      slideBtns.forEach((b, j) => b.classList.toggle("on", j === i));
-      if (manual) restartSlider();
-    }
-    function restartSlider() {
-      slideTimers.forEach(clearInterval);
-      slideTimers = [];
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || slideFigs.length < 2) return;
-      slideTimers = [setInterval(() => showSlide((slideIdx + 1) % (slideFigs.length || 1)), 5000)];
-    }
-
-    function renderPage() {
-      const data = loadSiteData();
-      window.SITE = data;
-      injectMeta(data);
-
-      /* ---- header ---- */
-      document.getElementById("brandLogo").src = data.profile.logo;
-      document.getElementById("brandName").textContent = data.profile.name;
-      document.getElementById("brandId").textContent = data.profile.jobTitle || "";
-
-      /* ---- hero ---- */
-      document.getElementById("heroName").textContent = data.profile.name;
-      document.getElementById("heroRole").textContent = data.profile.jobTitle || "";
-      document.getElementById("heroAvail").textContent = data.profile.availability || "";
-      document.getElementById("heroSummary").textContent = data.profile.intro;
-      document.getElementById("introText").textContent = data.profile.intro;
-      document.getElementById("strengthsList").innerHTML = (data.strengths || [])
-        .map(s => `<li>${esc(s)}</li>`).join("");
-      const li = document.getElementById("heroLinkedin");
-      const linkedinUrl = data.profile.linkedinUrl || "";
-      const hasLinkedinProfile = linkedinUrl && linkedinUrl !== "https://www.linkedin.com/" && !linkedinUrl.endsWith("/in/") && safeHref(linkedinUrl) !== "#";
-      if (li) { li.href = hasLinkedinProfile ? safeHref(linkedinUrl) : "#"; li.style.display = hasLinkedinProfile ? "" : "none"; }
-      document.querySelectorAll("#heroPhoto, #aboutPhoto, #aboutPhoto2").forEach(el => el.src = data.profile.photo);
-      const emailCta = document.getElementById("emailCta");
-      if (emailCta) emailCta.href = "mailto:" + (data.profile.email || "");
-
-      /* ---- hero slider (images with lazy loading) ---- */
-      const slider = document.getElementById("heroSlider");
-      slider.querySelectorAll("img").forEach(i => i.remove());
-      const dotsWrap = document.getElementById("heroDots");
-      dotsWrap.innerHTML = "";
-      /* Use module-scope slide vars so keyboard handler works */
-      slideTimers.forEach(clearInterval); slideTimers = [];
-      (data.profile.heroSlides || []).forEach((src, i) => {
-        const im = document.createElement("img");
-        im.src = src; im.alt = "Portfolio photo " + (i + 1);
-        if (i > 0) im.loading = "lazy";
-        if (i === 0) im.classList.add("active");
-        slider.insertBefore(im, dotsWrap);
-        const b = document.createElement("button");
-        b.type = "button"; b.setAttribute("aria-label", "Show slide " + (i + 1));
-        if (i === 0) b.classList.add("on");
-        b.addEventListener("click", () => showSlide(i, true));
-        dotsWrap.appendChild(b);
-      });
-      slideFigs = [...slider.querySelectorAll("img")];
-      slideBtns = [...dotsWrap.querySelectorAll("button")];
-      slideIdx = 0;
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && slideFigs.length > 1) restartSlider();
-      slider.onmouseenter = () => slideTimers.forEach(clearInterval);
-      slider.onmouseleave = () => {
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && slideFigs.length > 1) restartSlider();
-      };
-
-      /* ---- testimonials / courses / calendar ---- */
-      document.getElementById("testimonials").innerHTML = (data.testimonials || []).map(t => `
-        <div class="test">
-          <img src="${esc(t.photo)}" alt="Photo of ${esc(t.name)}" loading="lazy" width="52" height="52" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Crect width='52' height='52' rx='8' fill='%23e2e8f0'/%3E%3Ccircle cx='26' cy='20' r='8' fill='%2394a3b8'/%3E%3Cellipse cx='26' cy='40' rx='14' ry='9' fill='%2394a3b8'/%3E%3C/svg%3E'">
-          <div><strong>${esc(t.name)}</strong><p>“${esc(t.text)}”</p></div>
-        </div>`).join("");
-      document.getElementById("coursesList").innerHTML = (data.courses || []).map(c => `<li>${esc(c)}</li>`).join("");
-      const upcoming = (data.calendar || []).filter(e => {
-        const label = String(e.date || "");
-        const years = label.match(/20\d{2}/g);
-        if (!years) return true;
-        const year = Number(years[0]);
-        const datePart = label.match(/([A-Za-z]+)\s+(\d{1,2})/);
-        const eventDate = datePart ? new Date(`${datePart[1]} ${datePart[2]}, ${year}`) : new Date(year, 0, 1);
-        const today = new Date(); today.setHours(0, 0, 0, 0);
-        return !Number.isNaN(eventDate.getTime()) && eventDate >= today;
-      });
-      document.getElementById("calendarBody").innerHTML = upcoming.length
-        ? upcoming.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.activity)}</td></tr>`).join("")
-        : `<tr><td colspan="2">No upcoming events listed.</td></tr>`;
-
-      /* ---- about ---- */
-      document.getElementById("eduList").innerHTML = (data.about.education || []).map(e =>
-        `<li><strong>${esc(e.level)}:</strong> ${esc(e.school)} — ${esc(e.year)}</li>`).join("");
-      document.getElementById("semList").innerHTML = (data.about.seminars || []).map(s =>
-        `<li>${esc(s.title)} — ${esc(s.place)} — ${esc(s.duration)} (${esc(s.year)})</li>`).join("");
-      document.getElementById("communityText").textContent = data.about.community;
-      document.getElementById("hobbiesText").innerHTML =
-        `Hobbies: ${esc(data.about.hobbies)} Aspiration: ${esc(data.about.aspiration)}`;
-      document.getElementById("studentIdSmall").textContent = data.profile.studentId;
-
-      /* ---- experience ---- */
-      const tlExp = (data.about.experience || []).map(e => `
-        <div class="tl-item">
-          <div class="when">${esc(e.period)}<span class="tag">INTERNSHIP</span></div>
-          <div><h3>${esc(e.role)}</h3><p>${esc(e.detail)}</p></div>
-        </div>`).join("");
-      const tlLead = (data.about.leadership || []).map(l => `
-        <div class="tl-item">
-          <div class="when">${esc(l.period)}<span class="tag">LEADERSHIP</span></div>
-          <div><h3>${esc(l.role)}</h3></div>
-        </div>`).join("");
-      const tlComm = data.about.community ? `
-        <div class="tl-item">
-          <div class="when">2022 — Present<span class="tag">COMMUNITY</span></div>
-          <div><h3>Volunteer &amp; Community Service</h3><p>${esc(data.about.community)}</p></div>
-        </div>` : "";
-      document.getElementById("expTimeline").innerHTML = tlExp + tlLead + tlComm;
-
-      /* ---- skills (item 2: animated bars, item 11: tooltips) ---- */
-      document.getElementById("skillsGrid").innerHTML = (data.skills || []).map(s => {
-        const pct = Math.max(0, Math.min(100, Number(s.level) || 0));
-        const tip = s.context ? `<div class="skill-tip">${esc(s.context)}</div>` : "";
-        return `
-        <div class="skill" role="meter" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(s.name)} — ${pct}%" style="--bar-w:${pct}%">
-          ${tip}
-          <div class="row"><span>${esc(s.name)}</span><span>${pct}%</span></div>
-          <div class="bar"><i style="width:0%"></i></div>
-        </div>`;
-      }).join("");
-
-      /* ---- projects ---- */
-      document.getElementById("projectsGrid").innerHTML = (data.projects || []).map((p, i) => {
-        return `
-        <article class="project">
-          <img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}" loading="lazy" width="560" height="170" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='170'%3E%3Crect width='560' height='170' fill='%23e2e8f0'/%3E%3Ctext x='280' y='92' font-size='36' text-anchor='middle' fill='%2394a3b8'%3E%F0%9F%96%BC%EF%B8%8F%3C/text%3E%3C/svg%3E'">
-          <div class="body">
-            <h3>${esc(p.title)}</h3>
-            <p>${esc(p.description)}</p>
-            <div class="project-actions">
-              <a class="btn ghost small" href="project.html?id=${i}">Project details</a>
-              ${p.link && safeHref(p.link) !== "#" ? `<a class="btn ghost small" href="${esc(safeHref(p.link))}" target="_blank" rel="noopener noreferrer">Code</a>` : ""}
-              ${p.demo && safeHref(p.demo) !== "#" ? `<a class="btn ghost small" href="${esc(safeHref(p.demo))}" target="_blank" rel="noopener noreferrer">Live demo</a>` : ""}
-            </div>
-          </div>
-        </article>`;
-      }).join("");
-
-      /* ---- references ---- */
-      document.getElementById("refsGrid").innerHTML = data.references.map(r => `
-        <div class="ref">
-          <img src="${esc(r.photo)}" alt="Photo of ${esc(r.name)}" loading="lazy" width="56" height="56" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect width='56' height='56' rx='8' fill='%23e2e8f0'/%3E%3Ccircle cx='28' cy='21' r='9' fill='%2394a3b8'/%3E%3Cellipse cx='28' cy='42' rx='15' ry='10' fill='%2394a3b8'/%3E%3C/svg%3E'">
-          <div><strong>${esc(r.name)}</strong>
-            <small>${esc(r.role)}<br>Phone: ${esc(r.phone)}<br>Email: ${esc(r.email)}</small>
-          </div>
-        </div>`).join("");
-
-      /* ---- gallery (items 1 & 4: lightbox + caption hover) ---- */
-      const galleryGrid = document.getElementById("galleryGrid");
-      galleryGrid.innerHTML = "";
-      (window.__galTimers || []).forEach(clearInterval);
-      window.__galTimers = [];
-      /* Build flat list of all gallery images for lightbox navigation */
-      window.__lbImages = [];
-      (data.gallery || []).forEach((group, gi) => {
-        const item = document.createElement("figure");
-        item.className = "gallery-item";
-        item.setAttribute("tabindex", "0");
-        item.setAttribute("role", "button");
-        item.setAttribute("aria-label", "View " + (group.caption || "photo"));
-        group.images.forEach((src, ii) => {
-          const img = document.createElement("img");
-          img.src = src;
-          img.alt = group.caption || "Gallery photo";
-          img.loading = "lazy";
-          img.width = 460;
-          img.height = 190;
-          if (ii === 0) img.classList.add("on");
-          item.appendChild(img);
-          window.__lbImages.push({ src, caption: group.caption || "" });
-        });
-        const cap = document.createElement("figcaption");
-        cap.textContent = group.caption;
-        item.appendChild(cap);
-        const slides = item.querySelectorAll("img");
-        let idx = 0;
-        if (slides.length > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          window.__galTimers.push(setInterval(() => {
-            slides[idx].classList.remove("on");
-            idx = (idx + 1) % slides.length;
-            slides[idx].classList.add("on");
-          }, 3500));
-        }
-        /* Open lightbox to first image of this group */
-        const lbIdx = window.__lbImages.length - group.images.length;
-        const openLb = () => openLightbox(lbIdx);
-        item.addEventListener("click", openLb);
-        item.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLb(); } });
-        galleryGrid.appendChild(item);
-      });
-
-      /* ---- documents ---- */
-      /* ---- documents (item 10: inline PDF preview) ---- */
-      document.getElementById("docsList").innerHTML = (data.documents || []).map((d, i) => `
-        <div class="doc" style="flex-wrap:wrap">
-          <div class="n">${i + 1}</div>
-          <div class="title">${esc(d.title)}</div>
-          <div style="display:flex;gap:6px;flex:none">
-            <button class="btn ghost small" onclick="toggleDocPreview(${i})" aria-expanded="false" id="docBtn${i}">Preview</button>
-            <a href="${esc(safeHref(d.file))}" target="_blank" rel="noopener noreferrer" class="btn ghost small">Open ↗</a>
-          </div>
-          <div class="doc-preview-wrap" id="docPreview${i}">
-            <iframe src="${esc(safeHref(d.file))}" title="${esc(d.title)}" loading="lazy"></iframe>
-          </div>
-        </div>`).join("");
-
-      /* ---- contact ---- */
-      document.getElementById("cdEmail").textContent = data.profile.email;
-      document.getElementById("cdPhone").textContent = data.profile.phone;
-      document.getElementById("cdLocation").textContent = data.profile.location;
-      const copyBtn = document.getElementById("copyEmail");
-      copyBtn.onclick = async () => {
-        try { await navigator.clipboard.writeText(data.profile.email); copyBtn.textContent = "Copied ✓"; setTimeout(() => copyBtn.textContent = "Copy", 1500); } catch (e) {}
-      };
-      const form = document.getElementById("contactForm");
-      form.onsubmit = async e => {
-        e.preventDefault();
-        const note = document.getElementById("formNote");
-        const f = e.target;
-        if (!f.reportValidity()) return;
-        /* Item 10: honeypot check — if _gotcha is filled, silently ignore */
-        if (f._gotcha && f._gotcha.value) { note.className = "form-note ok"; note.textContent = "Thank you — your message has been sent."; f.reset(); return; }
-        const endpoint = (data.contact || {}).formEndpoint;
-        if (!endpoint) {
-          const body = `Name: ${f.name.value}\nEmail: ${f.email.value}${f.phone.value ? `\nPhone: ${f.phone.value}` : ""}\n\n${f.message.value}`;
-          window.location.href = `mailto:${data.profile.email}?subject=${encodeURIComponent(f.subject.value)}&body=${encodeURIComponent(body)}`;
-          return;
-        }
-        note.className = "form-note";
-        note.textContent = "Sending…";
-        try {
-          const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Accept": "application/json", "Content-Type": "application/json" },
-            body: JSON.stringify({ name: f.name.value, subject: f.subject.value, email: f.email.value, phone: f.phone.value, message: f.message.value })
-          });
-          if (res.ok) {
-            note.className = "form-note ok";
-            note.textContent = "Thank you — your message has been sent. I'll reply shortly.";
-            f.reset();
-          } else {
-            note.className = "form-note err";
-            note.textContent = "Could not send the message. Please email me directly instead.";
-          }
-        } catch (err) {
-          note.className = "form-note err";
-          note.textContent = "Could not send. Please email me directly instead.";
-        }
-      };
-
-      /* ---- footer ---- */
-      document.getElementById("footName").textContent = data.profile.name;
-      document.getElementById("footName2").textContent = data.profile.name;
-      document.getElementById("footId").textContent = data.profile.jobTitle ? " — " + data.profile.jobTitle : "";
-      document.getElementById("footSub").textContent = "BTech Information Technology — Takoradi Technical University · Student ID: " + data.profile.studentId;
-      document.getElementById("year").textContent = new Date().getFullYear();
-      document.getElementById("socialsRow").innerHTML = socialsHTML(data);
-
-      /* ---- analytics (GoatCounter) ---- */
-      document.querySelectorAll('script[data-gc]').forEach(s => s.remove());
-      if (data.meta.analytics) {
-        const s = document.createElement("script");
-        s.src = "https://" + data.meta.analytics.replace(/^https?:\/\//, "").replace(/\/count$/, "") + "/count";
-        s.async = true; s.setAttribute("data-gc", "1");
-        document.body.appendChild(s);
-      }
-
-      /* ---- reveal-on-scroll (re)bind ---- */
-      const revealEls = document.querySelectorAll(".reveal:not(.in)");
-      if ("IntersectionObserver" in window) {
-        if (window.__revealIO) window.__revealIO.disconnect();
-        window.__revealIO = new IntersectionObserver(entries => {
-          entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); window.__revealIO.unobserve(en.target); } });
-        }, { threshold: 0.08 });
-        revealEls.forEach(el => window.__revealIO.observe(el));
-      } else revealEls.forEach(el => el.classList.add("in"));
-    }
-
-    /* ---- mobile menu ---- */
-    const menuBtn = document.getElementById("menuToggle");
-    const nav = document.getElementById("mainNav");
-    menuBtn.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
-      menuBtn.setAttribute("aria-expanded", String(open));
-      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    });
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && nav.classList.contains("open")) {
-        nav.classList.remove("open");
-        menuBtn.setAttribute("aria-expanded", "false");
-        menuBtn.focus();
-      }
-    });
-    nav.addEventListener("click", e => {
-      if (e.target.tagName === "A") { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
-    });
-
-    /* ---- active nav on scroll ---- */
-    const navLinks = [...document.querySelectorAll("#mainNav a")];
-    const sections = navLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-    window.addEventListener("scroll", () => {
-      let cur = sections[0];
-      for (const s of sections) if (s && s.getBoundingClientRect().top <= 120) cur = s;
-      navLinks.forEach(a => {
-        if (a.getAttribute("href") === "#" + cur.id) a.setAttribute("aria-current", "page");
-        else a.removeAttribute("aria-current");
-      });
-      document.getElementById("toTop").classList.toggle("show", window.scrollY > 600);
-    }, { passive: true });
-    document.getElementById("toTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-
-    /* ---- PWA install prompt ---- */
-    let deferredPrompt = null;
-    const banner = document.getElementById("installBanner");
-    const installBtn = document.getElementById("installBtn");
-    const dismissBtn = document.getElementById("dismissBtn");
-
-    window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      // Don't show if user dismissed before
-      if (!sessionStorage.getItem("pwa-dismissed")) {
-        // Small delay so it doesn't pop on first glance
-        setTimeout(() => banner.classList.add("show"), 3000);
-      }
-    });
-
-    installBtn.addEventListener("click", async () => {
-      banner.classList.remove("show");
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      if (outcome === "accepted") {
-        // Show a brief success toast
-        const t = document.getElementById("toast");
-        if (t) { t.textContent = "App installed — find it on your home screen."; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000); }
-      }
-    });
-
-    dismissBtn.addEventListener("click", () => {
-      banner.classList.remove("show");
-      sessionStorage.setItem("pwa-dismissed", "1");
-    });
-
-    // Hide banner if already installed (standalone mode)
-    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
-      banner.style.display = "none";
-    }
-
-    window.addEventListener("appinstalled", () => {
-      banner.classList.remove("show");
-      deferredPrompt = null;
-    });
-
-    /* ---- Item 9: keyboard slider control ---- */
-    document.addEventListener("keydown", e => {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
-      if (slideFigs.length > 1 && e.key === "ArrowLeft") showSlide((slideIdx - 1 + slideFigs.length) % slideFigs.length, true);
-      if (slideFigs.length > 1 && e.key === "ArrowRight") showSlide((slideIdx + 1) % slideFigs.length, true);
-    });
-
-    /* ══════════════════════════════════════════════
-       Item 1: Gallery lightbox
-    ══════════════════════════════════════════════ */
-    let lbIdx = 0;
-    function openLightbox(i) {
-      const imgs = window.__lbImages || [];
-      if (!imgs.length) return;
-      lbIdx = ((i % imgs.length) + imgs.length) % imgs.length;
-      const { src, caption } = imgs[lbIdx];
-      document.getElementById("lbImg").src = src;
-      document.getElementById("lbImg").alt = caption;
-      document.getElementById("lbCaption").textContent = caption;
-      document.getElementById("lbCounter").textContent = (lbIdx + 1) + " / " + imgs.length;
-      document.getElementById("lightbox").classList.add("open");
-      document.getElementById("lbClose").focus();
-      document.body.style.overflow = "hidden";
-    }
-    function closeLightbox() {
-      document.getElementById("lightbox").classList.remove("open");
-      document.body.style.overflow = "";
-    }
-    document.getElementById("lbClose").addEventListener("click", closeLightbox);
-    document.getElementById("lbPrev").addEventListener("click", () => openLightbox(lbIdx - 1));
-    document.getElementById("lbNext").addEventListener("click", () => openLightbox(lbIdx + 1));
-    document.getElementById("lightbox").addEventListener("click", e => { if (e.target === e.currentTarget) closeLightbox(); });
-    document.addEventListener("keydown", e => {
-      if (!document.getElementById("lightbox").classList.contains("open")) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") openLightbox(lbIdx - 1);
-      if (e.key === "ArrowRight") openLightbox(lbIdx + 1);
-    });
-
-    /* ══════════════════════════════════════════════
-       Item 2: Skill bar animation on scroll
-    ══════════════════════════════════════════════ */
-    function animateSkills() {
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(en => {
-          if (en.isIntersecting) {
-            en.target.classList.add("animated");
-            io.unobserve(en.target);
-          }
-        });
-      }, { threshold: 0.3 });
-      document.querySelectorAll(".skill").forEach(el => io.observe(el));
-    }
-    if ("IntersectionObserver" in window) animateSkills();
-    else document.querySelectorAll(".skill").forEach(el => el.classList.add("animated"));
-
-    /* ══════════════════════════════════════════════
-       Item 3: Scroll progress bar
-    ══════════════════════════════════════════════ */
-    const scrollBar = document.getElementById("scrollBar");
-    function updateScrollBar() {
-      const el = document.documentElement;
-      const pct = el.scrollTop / (el.scrollHeight - el.clientHeight) * 100;
-      scrollBar.style.width = Math.min(100, pct) + "%";
-    }
-    window.addEventListener("scroll", updateScrollBar, { passive: true });
-
-    /* ══════════════════════════════════════════════
-       Item 9: Contact textarea character count
-    ══════════════════════════════════════════════ */
-    const msgArea = document.getElementById("msgArea");
-    const charCount = document.getElementById("charCount");
-    if (msgArea && charCount) {
-      msgArea.addEventListener("input", () => {
-        const len = msgArea.value.length;
-        const max = parseInt(msgArea.getAttribute("maxlength") || "1000", 10);
-        charCount.textContent = len + " / " + max;
-        charCount.className = "char-count" + (len > max * 0.9 ? " warn" : "") + (len >= max ? " over" : "");
-      });
-    }
-
-    /* ══════════════════════════════════════════════
-       Item 10: PDF inline preview toggle
-    ══════════════════════════════════════════════ */
-    function toggleDocPreview(i) {
-      const wrap = document.getElementById("docPreview" + i);
-      const btn  = document.getElementById("docBtn" + i);
-      if (!wrap) return;
-      const isOpen = wrap.classList.toggle("open");
-      btn.setAttribute("aria-expanded", String(isOpen));
-      btn.textContent = isOpen ? "Hide" : "Preview";
-    }
-    window.toggleDocPreview = toggleDocPreview;
-
-    /* ══════════════════════════════════════════════
-       Item 17: Debounce storage events (300ms)
-    ══════════════════════════════════════════════ */
-    syncAcrossTabs();
-
-    /* ---- service worker (offline + PWA) ---- */
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    }
-  </script>
+  <script src="app.js"></script>
 </body>
 
 </html>

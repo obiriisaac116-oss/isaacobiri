@@ -59,3 +59,14 @@ for free at `https://<your-username>.github.io`.
 - Put `https://<your-username>.github.io` in the "website/portfolio"
   field on LinkedIn and job applications.
 - Attach the PDF: open the site → Download CV → Save as PDF.
+
+## Improvements (Dec 2026)
+
+- **Contact form:** without a Formspree endpoint the form falls back to `mailto:` *and* offers "Send via WhatsApp" (uses the phone number in admin → Profile). Add a Formspree endpoint in admin → Documents & socials for email delivery.
+- **Analytics:** create a free GoatCounter site and paste its code in admin → Data & publish → analytics.
+- **Documents are private by default:** each document has a *Public* checkbox in admin. ID/results/admission letter ship with Public off, so the Documents section hides itself on the live site (no 404s). Tick Public only for files you are happy to publish.
+- **LinkedIn/X:** fill real profile URLs in admin (Profile / Documents & socials) — incomplete `linkedin.com/in/` placeholders are automatically hidden.
+- **Publishing media:** "Publish to GitHub" now uploads data-URL media as real files under `images/uploads/` and writes paths into `site-data.js` (no more multi-MB baked-in blobs), and stamps a fresh content version automatically.
+- **Offline/PWA:** service-worker updates now prompt ("tap to reload") instead of swapping silently; `admin.html` is no longer precached for visitors.
+- **Original photos** under `images/` are git-ignored and untracked — only `images/opt/` (optimized, plus generated `thumb/`/`r/` variants) deploys. Keep originals locally as backup.
+- **CI:** `.github/workflows/ci.yml` runs `node --check` on all JS plus `scripts/check_site.py` (broken local refs, image budget ≤350KB, manifest icons, no inline handlers on public pages).

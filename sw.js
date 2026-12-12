@@ -1,30 +1,41 @@
-/* =====================================================
-   Service Worker — portfolio offline support & PWA
-   Cache-first for static assets; network-first for data;
-   navigation fallback so every page works offline.
-   ===================================================== */
-
-const CACHE = "portfolio-v5";
+/* Service Worker — offline support & PWA updates.
+   Cache-first for static assets; network-first for data/pages.
+   Updates wait for user confirmation (no silent mid-read swaps). */
+const CACHE = "portfolio-v7";
 const PRECACHE = [
   "./index.html",
-  "./admin.html",
   "./cv.html",
   "./project.html",
   "./404.html",
+  "./styles.css",
+  "./index.css",
+  "./cv.css",
+  "./project.css",
+  "./404.css",
   "./site-data.js",
   "./render.js",
+  "./app.js",
+  "./cv.js",
+  "./project.js",
   "./favicon.svg",
   "./manifest.webmanifest",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./icon-maskable-512.png",
+  "./apple-touch-icon.png",
+  "./og-card.jpg"
 ];
 
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(CACHE)
       .then(c => c.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
+      /* no skipWaiting(): pages prompt the user to reload into the new version */
   );
+});
+
+self.addEventListener("message", e => {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", e => {
@@ -40,7 +51,6 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
 
-  /* Network-first for site-data so content updates propagate immediately */
   if (url.pathname.endsWith("site-data.js")) {
     e.respondWith(
       fetch(e.request)
@@ -54,8 +64,6 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  /* Navigation requests (HTML pages) — network first, fall back to cached
-     version of the same page, then fall back to index.html offline shell */
   if (e.request.mode === "navigate") {
     e.respondWith(
       fetch(e.request)
@@ -74,7 +82,6 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  /* Cache-first for all other assets (images, JS, CSS, fonts) */
   e.respondWith(
     caches.match(e.request).then(cached => {
       if (cached) return cached;

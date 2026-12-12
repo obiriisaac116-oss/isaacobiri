@@ -4,21 +4,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://gc.zgo.at https://*.goatcounter.com; connect-src 'self' https://api.github.com https://formspree.io https://web3forms.com https://*.goatcounter.com; frame-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src 'self' data:">
   <title>Admin — Portfolio</title>
   <meta name="robots" content="noindex,nofollow" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.webmanifest" />
   <style>
-    :root {
-      --accent: #6d28d9; --accent-2: #0891b2;
-      --ink: #0f172a; --muted: #64748b;
-      --bg: #f6f7fb; --card: #fff; --border: #e2e8f0;
-      --danger: #dc2626; --ok: #16a34a;
-      --focus: 0 0 0 3px rgba(109,40,217,.35);
-    }
+    /* tokens: styles.css */
     *, *::before, *::after { box-sizing: border-box; margin: 0; }
     :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
-    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
     a { color: var(--accent); text-decoration: none; }
     .sr-only { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
@@ -195,7 +190,7 @@
       .modal-box { max-height: 95vh; border-radius: 20px 20px 0 0; }
       .media-library { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
     }
-    :root { --accent: #5b43c5; --accent-2: #0b8b83; --ink: #172337; --muted: #65738a; --bg: #f5f7fb; --border: #e3e8f0; }
+    /* tokens: styles.css */
     body { background: radial-gradient(ellipse at 10% 0, rgba(91,67,197,.07), transparent 30rem), var(--bg); }
     .login-screen { background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.9), transparent 34rem); }
     .login-box { border-radius: 22px; padding: 38px; box-shadow: 0 22px 60px rgba(29,43,66,.12); }
@@ -234,7 +229,20 @@
       .mp-controls { flex-wrap: wrap; }
       .savebar > .btn { flex: 1; justify-content: center; }
     }
+
+    /* live preview drawer + dirty dots + collapsible case studies */
+    #previewPane{position:fixed;top:0;right:0;bottom:0;width:min(460px,94vw);background:#fff;border-left:1px solid var(--border);box-shadow:-16px 0 40px rgba(15,23,42,.18);z-index:90;display:flex;flex-direction:column}
+    #previewPane[hidden]{display:none}
+    .pp-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+    .pp-head strong{font-size:14px}
+    #previewFrame{flex:1;width:100%;border:0}
+    .dirty-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-left:8px;vertical-align:1px}
+    details.cs-box summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:13px;text-transform:uppercase;letter-spacing:.4px;padding:2px 0}
+    details.cs-box[open] summary{margin-bottom:6px}
+    @media (max-width:780px){#previewPane{width:100vw}}
   </style>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
@@ -261,6 +269,7 @@
         <span id="unpublishedBadge" style="display:none;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:999px;padding:2px 10px;">⚠ Unpublished</span>
       </div>
       <div class="actions">
+        <button class="btn ghost" id="previewToggle" type="button">Preview site</button>
         <a class="btn ghost" href="index.html" target="_blank" rel="noopener">View site</a>
         <button class="btn" onclick="saveAll()">Save changes</button>
         <button class="btn ghost" onclick="logout()">Log out</button>
@@ -285,6 +294,18 @@
       </div>
     </div>
   </div>
+
+  <!-- LIVE PREVIEW DRAWER -->
+  <aside id="previewPane" aria-label="Site preview" hidden>
+    <div class="pp-head">
+      <strong>Live preview</strong>
+      <span>
+        <button class="btn ghost small" id="previewRefresh" type="button">Refresh</button>
+        <button class="btn ghost small" id="previewClose" type="button">Close</button>
+      </span>
+    </div>
+    <iframe id="previewFrame" src="index.html" title="Portfolio preview"></iframe>
+  </aside>
 
   <!-- MEDIA PICKER MODAL — Items 12 & 13: native <dialog>, focus trap, Escape closes -->
   <dialog id="mediaModal" aria-label="Media library">
@@ -329,20 +350,49 @@
        ================================================================ */
     const MEDIA_KEY = "portfolio-media";
 
-    function loadMedia() {
-      try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); }
-      catch (e) { return []; }
+    /* Media lives in IndexedDB (no ~5MB localStorage ceiling); localStorage is only a mirror for small lists */
+    let MEDIA_CACHE = [];
+    function loadMedia() { return MEDIA_CACHE; }
+    function _idb() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open("portfolio-media-db", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("media", { keyPath: "key" });
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
     }
-    function saveMedia(list) { localStorage.setItem(MEDIA_KEY, JSON.stringify(list)); }
-
-    function addMediaItem(item) {
-      const list = loadMedia();
-      list.push(item);
-      saveMedia(list);
+    async function _idbLoad() {
+      try {
+        const db = await _idb();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction("media").objectStore("media").getAll();
+          tx.onsuccess = () => res(tx.result || []);
+          tx.onerror = () => rej(tx.error);
+        });
+      } catch (e) { return null; }
     }
-
-    function deleteMediaItem(key) {
-      saveMedia(loadMedia().filter(m => m.key !== key));
+    async function _idbPut(list) {
+      try {
+        const db = await _idb();
+        const store = db.transaction("media", "readwrite").objectStore("media");
+        list.forEach(m => store.put(m));
+      } catch (e) {}
+    }
+    async function _idbDelete(key) {
+      try { const db = await _idb(); db.transaction("media", "readwrite").objectStore("media").delete(key); } catch (e) {}
+    }
+    function saveMedia(list) {
+      MEDIA_CACHE = list;
+      _idbPut(list);
+      try { const str = JSON.stringify(list); if (str.length < 4000000) localStorage.setItem(MEDIA_KEY, str); } catch (e) {}
+    }
+    function addMediaItem(item) { saveMedia([...loadMedia(), item]); }
+    function deleteMediaItem(key) { _idbDelete(key); saveMedia(loadMedia().filter(m => m.key !== key)); }
+    async function initMediaCache() {
+      const idbList = await _idbLoad();
+      if (idbList && idbList.length) { MEDIA_CACHE = idbList; return; }
+      try { MEDIA_CACHE = JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch (e) { MEDIA_CACHE = []; }
+      if (MEDIA_CACHE.length) _idbPut(MEDIA_CACHE); /* migrate legacy localStorage media into IndexedDB */
     }
 
     /* Convert an image File to a WebP data URL via Canvas */
@@ -379,7 +429,8 @@
     }
 
     async function handleFiles(files) {
-      const prog = document.getElementById("dzProgress");
+      const _progs = [...document.querySelectorAll(".dz-progress")];
+      const prog = { get textContent(){ return _progs[0] ? _progs[0].textContent : ""; }, set textContent(v){ _progs.forEach(el => el.textContent = v); } };
       let done = 0;
       for (const file of files) {
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -583,7 +634,7 @@
             <p>Accepts: JPG, PNG, WebP, GIF, PDF</p>
             <input type="file" id="libFileInput" multiple accept="image/*,.pdf" style="display:none" onchange="handleFiles(this.files).then(()=>go('media'))">
           </div>
-          <div class="dz-progress" id="dzProgress" style="margin-top:8px"></div>
+          <div class="dz-progress" id="libDzProgress" style="margin-top:8px"></div>
         </div>
         <div class="card">
           <h3>Images (${imgs.length})</h3>
@@ -595,7 +646,7 @@
         </div>
         <div class="card" style="border-color:#fef3c7">
           <h3>⚠️ Storage note</h3>
-          <p>Files are stored in your browser's localStorage (up to ~5 MB on most browsers). For a large portfolio with many photos, use <strong>Data &amp; publish → Publish to GitHub</strong> to push your files to your repo where storage is unlimited. When you publish, all data-URL paths are baked into <code>site-data.js</code> automatically.</p>
+          <p>Files are stored in your browser's IndexedDB (far larger than the old ~5 MB localStorage limit, which is now only a mirror for small lists). For a large portfolio with many photos, use <strong>Data &amp; publish → Publish to GitHub</strong> to push your files to your repo where storage is unlimited. When you publish, all data-URL paths are baked into <code>site-data.js</code> automatically.</p>
           <p style="margin-top:8px">You can also use external image URLs (paste them in any picker's text field). For PDF documents hosted elsewhere, paste the full URL as the file path in the Documents tab.</p>
         </div>`;
     }
@@ -641,8 +692,9 @@
     }
     /* Item 3 & 4: track unsaved changes — exposed on window for testability */
     window._unsaved = false;
-    function markDirty() { window._unsaved = true; }
-    function markClean() { window._unsaved = false; }
+    window._dirtyTabs = new Set();
+    function markDirty() { window._unsaved = true; window._dirtyTabs.add(currentTab); try { renderSide(); } catch (e) {} }
+    function markClean() { window._unsaved = false; window._dirtyTabs.clear(); try { renderSide(); } catch (e) {} }
 
     function saveAll() {
       /* Item 4: handle localStorage quota exceeded */
@@ -797,13 +849,13 @@
               ${fText("GitHub repo URL", `projects.${i}.link`, "https://github.com/you/repo")}
               ${fText("Live demo URL", `projects.${i}.demo`, "https://you.github.io/repo")}
             </div>
-            <div class="cs-box">
-              <h4>Case study content</h4>
+            <details class="cs-box"${(p.caseStudy && (p.caseStudy.problem || p.caseStudy.approach || p.caseStudy.tech || p.caseStudy.learnings)) ? " open" : ""}>
+              <summary>Case study content</summary>
               ${fTA("The problem", `projects.${i}.caseStudy.problem`)}
               ${fTA("My approach", `projects.${i}.caseStudy.approach`)}
               ${fText("Technologies (comma-separated)", `projects.${i}.caseStudy.tech`, "HTML, CSS, JavaScript")}
               ${fTA("What I learned", `projects.${i}.caseStudy.learnings`)}
-            </div>
+            </details>
           </div>`).join("")
         + addBtn("window.state.projects.push({title:'',image:'',description:'',link:'',demo:'',caseStudy:{problem:'',approach:'',tech:'',learnings:''}}); go('projects')", "Add project"),
 
@@ -876,6 +928,7 @@
             <div class="list-item">${itemHead("Document", i, "documents")}
               ${fText("Title", `documents.${i}.title`)}
               ${fDoc("PDF file", `documents.${i}.file`)}
+              <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13.5px"><input type="checkbox" data-bind-bool="documents.${i}.public" ${d.public ? "checked" : ""}> Public \u2014 visible on the live site (leave off for student ID / results)</label>
             </div>`).join("")}
           ${addBtn("window.state.documents.push({title:'',file:''}); go('documents')", "Add document")}
         </div>
@@ -963,7 +1016,7 @@
 
     function renderSide() {
       $id("sideNav").innerHTML = TABS.map(([id, label]) =>
-        `<button class="${id === currentTab ? "on" : ""}" onclick="go('${id}')">${esc(label)}</button>`).join("");
+        `<button class="${id === currentTab ? "on" : ""}" onclick="go('${id}')">${esc(label)}${window._dirtyTabs && window._dirtyTabs.has(id) ? '<span class="dirty-dot" title="Unsaved changes on this tab"></span>' : ""}</button>`).join("");
     }
 
     window.go = function (tab, fromUser = false) {
@@ -983,6 +1036,9 @@
       });
       $id("pageHost").querySelectorAll("[data-ta-path]").forEach(el => {
         el.addEventListener("input", () => { setP(el.dataset.taPath, el.value); markDirty(); });
+      });
+      $id("pageHost").querySelectorAll("[data-bind-bool]").forEach(el => {
+        el.addEventListener("change", () => { setP(el.dataset.bindBool, el.checked); markDirty(); });
       });
       const coursesTA = $id("pageHost").querySelector("[data-courses]");
       if (coursesTA) coursesTA.addEventListener("input", () => {
@@ -1133,9 +1189,43 @@
         if (!r.ok) { const j = await r.json(); throw new Error(j.message || r.status); }
       }
 
+      /* Push a binary file (base64 payload, no re-encoding) */
+      async function pushBinary(filename, base64, msg) {
+        const sha = await getFileSha(filename);
+        const body = { message: msg, content: base64 };
+        if (sha) body.sha = sha;
+        const r = await fetch(base + filename, { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        if (!r.ok) { const j = await r.json(); throw new Error(j.message || r.status); }
+      }
+
+      /* Upload data-URL media as real repo files; returns a copy of state with paths instead of blobs */
+      async function publishMediaDataUrls() {
+        const clean = JSON.parse(JSON.stringify(window.state));
+        const seen = new Map();
+        let n = 0;
+        async function walk(node) {
+          if (Array.isArray(node)) { for (let i = 0; i < node.length; i++) node[i] = await walk(node[i]); return node; }
+          if (node && typeof node === "object") { for (const k of Object.keys(node)) node[k] = await walk(node[k]); return node; }
+          if (typeof node === "string" && node.startsWith("data:")) {
+            if (seen.has(node)) return seen.get(node);
+            const m = node.match(/^data:([^;]+);base64,([\s\S]*)$/);
+            if (!m) return node;
+            const ext = m[1].includes("pdf") ? "pdf" : (m[1].split("/")[1] || "bin").replace(/[^a-z0-9]/gi, "");
+            const path = `images/uploads/media-${Date.now()}-${n++}.${ext}`;
+            await pushBinary(path, m[2], "Add uploaded portfolio media");
+            seen.set(node, path);
+            return path;
+          }
+          return node;
+        }
+        return walk(clean);
+      }
+
       try {
-        status.textContent = "Pushing site-data.js…";
-        await pushFile("site-data.js", buildSiteDataJs(), "Update portfolio content");
+        status.textContent = "Publishing uploaded media files\u2026";
+        const publishState = await publishMediaDataUrls();
+        status.textContent = "Pushing site-data.js\u2026";
+        await pushFile("site-data.js", buildSiteDataJs(publishState), "Update portfolio content");
 
         /* Item 1: push correct sitemap.xml and robots.txt */
         const sitemap = generateSitemapXml(window.state);
@@ -1159,15 +1249,15 @@
       }
     }
 
-    function buildSiteDataJs() {
-      const clean = JSON.parse(JSON.stringify(window.state));
+    function buildSiteDataJs(source) {
+      const clean = JSON.parse(JSON.stringify(source || window.state));
       delete clean.__version;
       return `/* =====================================================
    SITE DATA — generated by the portfolio admin panel.
    ${new Date().toLocaleString()}
    ===================================================== */
 
-const CONTENT_VERSION = "v1";
+const CONTENT_VERSION = ${JSON.stringify("v" + Date.now())};
 
 const IMAGE_LIBRARY = ${JSON.stringify(IMAGE_LIBRARY, null, 2)};
 
@@ -1186,7 +1276,7 @@ function deepMerge(base, override) {
 function loadSiteData() {
   let o = null;
   try { o = JSON.parse(localStorage.getItem("portfolio-content") || "null"); } catch (e) { o = null; }
-  if (o && (o.__version === CONTENT_VERSION || !o.__version)) return deepMerge(DEFAULT_DATA, o);
+  if (o) return deepMerge(DEFAULT_DATA, o);
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
@@ -1253,7 +1343,7 @@ function saveSiteData(data) {
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault(); _deferredPrompt = e;
       const banner = $id("adminInstallBanner");
-      if (banner && !sessionStorage.getItem("pwa-dismissed-admin")) banner.classList.add("show");
+      if (banner && (!localStorage.getItem("pwa-dismissed-at") || Date.now() - Number(localStorage.getItem("pwa-dismissed-at")) > 30 * 24 * 3600 * 1000)) banner.classList.add("show");
     });
     $id("adminInstallBtn").addEventListener("click", async () => {
       $id("adminInstallBanner").classList.remove("show");
@@ -1265,7 +1355,7 @@ function saveSiteData(data) {
     });
     $id("adminDismissBtn").addEventListener("click", () => {
       $id("adminInstallBanner").classList.remove("show");
-      sessionStorage.setItem("pwa-dismissed-admin", "1");
+      localStorage.setItem("pwa-dismissed-at", String(Date.now()));
     });
     if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
       const b = $id("adminInstallBanner"); if (b) b.style.display = "none";
@@ -1285,7 +1375,20 @@ function saveSiteData(data) {
     }
     window.openApp = openApp;
 
+    /* Live preview drawer wiring */
+    (function initPreview() {
+      const pane = document.getElementById("previewPane");
+      const frame = document.getElementById("previewFrame");
+      const toggle = document.getElementById("previewToggle");
+      const open = () => { pane.hidden = false; frame.src = "index.html"; };
+      const close = () => { pane.hidden = true; };
+      if (toggle) toggle.addEventListener("click", () => { pane.hidden ? open() : close(); });
+      const pc = document.getElementById("previewClose"); if (pc) pc.addEventListener("click", close);
+      const pr = document.getElementById("previewRefresh"); if (pr) pr.addEventListener("click", () => { frame.src = "index.html"; });
+    })();
+
     (async function boot() {
+      await initMediaCache();
       /* Retire the shipped first-use password from older installs. */
       if (localStorage.getItem(PW_KEY) === await sha("admin123")) {
         localStorage.removeItem(PW_KEY);
@@ -1315,9 +1418,7 @@ function saveSiteData(data) {
         }
       });
 
-      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
-      }
+      registerServiceWorker();
     })();
   </script>
 </body>

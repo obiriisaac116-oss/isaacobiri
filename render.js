@@ -46,10 +46,17 @@ function hasCaseStudy(p) {
 function socialsHTML(d) {
   const s = d.socials || {};
   const items = [];
-  if (isProfileLink(s.github)) items.push(`<a href="${esc(safeHref(s.github))}" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><img src="${esc(s.githubIcon)}" alt="" width="20" height="20" loading="lazy">GitHub</a>`);
-  if (isProfileLink(s.linkedin)) items.push(`<a href="${esc(safeHref(s.linkedin))}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><img src="${esc(s.linkedinIcon)}" alt="" width="20" height="20" loading="lazy">LinkedIn</a>`);
-  if (isProfileLink(s.x)) items.push(`<a href="${esc(safeHref(s.x))}" target="_blank" rel="noopener noreferrer" aria-label="X profile"><img src="${esc(s.xIcon)}" alt="" width="20" height="20" loading="lazy">X</a>`);
-  if (d.profile.email) items.push(`<a href="mailto:${esc(d.profile.email)}" aria-label="Email ${esc(d.profile.name)}"><img src="${esc(s.gmailIcon)}" alt="" width="20" height="20" loading="lazy">Email</a>`);
+  const svg = p => `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">${p}</svg>`;
+  const ICONS = {
+    github: svg('<path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.17c-2.5.54-3.04-1.06-3.04-1.06-.41-1.05-1-1.32-1-1.32-.82-.56.06-.55.06-.55.9.06 1.38.93 1.38.93.8 1.38 2.11.98 2.62.75.08-.58.31-.98.57-1.21-2-.23-4.11-1-4.11-4.45 0-.98.35-1.79.93-2.42-.09-.23-.4-1.15.09-2.4 0 0 .76-.24 2.48.93a8.6 8.6 0 0 1 4.52 0c1.72-1.17 2.48-.93 2.48-.93.49 1.25.18 2.17.09 2.4.58.63.93 1.44.93 2.42 0 3.46-2.12 4.22-4.13 1.44.33 2.78 1.44 1.59.04 1.06.37 2.2 1.06 2.2 1.59-.1.25.05.54.04.79-.01.3.2.66.8.55A10.5 10.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>'),
+    linkedin: svg('<path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.28 2.37 4.28 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45z"/>'),
+    x: svg('<path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.66l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/>'),
+    mail: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
+  };
+  if (isProfileLink(s.github)) items.push(`<a href="${esc(safeHref(s.github))}" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">${ICONS.github}GitHub</a>`);
+  if (isProfileLink(s.linkedin)) items.push(`<a href="${esc(safeHref(s.linkedin))}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">${ICONS.linkedin}LinkedIn</a>`);
+  if (isProfileLink(s.x)) items.push(`<a href="${esc(safeHref(s.x))}" target="_blank" rel="noopener noreferrer" aria-label="X profile">${ICONS.x}X</a>`);
+  if (d.profile.email) items.push(`<a href="mailto:${esc(d.profile.email)}" aria-label="Email ${esc(d.profile.name)}">${ICONS.mail}Email</a>`);
   return items.join("");
 }
 
@@ -68,7 +75,7 @@ function injectMeta(d, overrides) {
   const ov = overrides || {};
 
   /* Remove any tags we previously injected */
-  document.querySelectorAll("[data-injected]").forEach(el => el.remove());
+  document.querySelectorAll("[data-injected]:not([data-static])").forEach(el => el.remove());
 
   const m = d.meta || {};
   const defaultTitle = `${d.profile.name}${d.profile.jobTitle ? " — " + d.profile.jobTitle : ""}`;
@@ -83,11 +90,15 @@ function injectMeta(d, overrides) {
 
   const add = (attr, key, val) => {
     if (!val) return;
-    const tag = document.createElement("meta");
-    tag.setAttribute(attr, key);
+    /* Update the static tag when present (link previews/crawlers see it pre-JS); only create when missing */
+    let tag = document.querySelector(`meta[${attr}="${key}"]`);
+    if (!tag) {
+      tag = document.createElement("meta");
+      tag.setAttribute(attr, key);
+      tag.setAttribute("data-injected", "1");
+      document.head.appendChild(tag);
+    }
     tag.setAttribute("content", val);
-    tag.setAttribute("data-injected", "1");
-    document.head.appendChild(tag);
   };
 
   add("name",     "description",       desc);
@@ -105,7 +116,7 @@ function injectMeta(d, overrides) {
 
   /* Canonical */
   if (pageUrl) {
-    const existing = document.querySelector('link[rel="canonical"][data-injected]');
+    const existing = document.querySelector('link[rel="canonical"]');
     if (!existing) {
       const link = document.createElement("link");
       link.rel = "canonical";
@@ -119,7 +130,7 @@ function injectMeta(d, overrides) {
 
   /* JSON-LD Person schema (index only — article schema elsewhere would need more data) */
   if (!ov.pageUrl) {
-    const existingLd = document.querySelector('script[type="application/ld+json"][data-injected]');
+    const existingLd = document.querySelector('script[type="application/ld+json"]');
     const ld = {
       "@context": "https://schema.org",
       "@type": "Person",
@@ -156,8 +167,8 @@ function generateSitemapXml(d) {
   const urls = [
     { loc: base + "/",             changefreq: "weekly",  priority: "1.0" },
     { loc: base + "/cv.html",      changefreq: "weekly",  priority: "0.9" },
-    ...(d.projects || []).map((_, i) => ({
-      loc: base + "/project.html?id=" + i,
+    ...(d.projects || []).map(p => ({
+      loc: base + "/project.html?slug=" + slugify(p.slug || p.title || "project"),
       changefreq: "monthly", priority: "0.7"
     }))
   ];
@@ -198,3 +209,84 @@ function syncAcrossTabs() {
     }, 300);
   });
 }
+
+/* ================================================================
+   SLUGS + RESPONSIVE IMAGES + SERVICE WORKER (shared helpers)
+   ================================================================ */
+function slugify(s) {
+  return String(s ?? "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project";
+}
+window.slugify = slugify;
+
+/* Resolve a project from ?slug= (preferred, stable) or legacy ?id= */
+function findProject(data, params) {
+  const projects = (data && data.projects) || [];
+  const slug = params.get("slug");
+  if (slug) {
+    const i = projects.findIndex(p => slugify(p.slug || p.title) === slugify(slug));
+    if (i >= 0) return { p: projects[i], i };
+  }
+  const id = Number.parseInt(params.get("id") || "0", 10);
+  const i = Number.isInteger(id) && id >= 0 && id < projects.length ? id : 0;
+  return { p: projects[i], i };
+}
+window.findProject = findProject;
+
+/* Responsive variants generated under images/opt/r/ (480w + 800w) */
+const RESPONSIVE_STEMS = new Set(["TAO_2128-1024x683","Meeting","Economics-Boards-Inauguration-2","shipperstowers1","predict","statistics"]);
+function responsiveSrcset(src) {
+  const m = String(src || "").match(/^images\/opt\/([^/]+)\.webp$/);
+  if (!m) return "";
+  if (m[1] === "obiri") return "images/opt/r/obiri-480.webp 480w, " + src + " 1280w";
+  if (!RESPONSIVE_STEMS.has(m[1])) return "";
+  return `images/opt/r/${m[1]}-480.webp 480w, images/opt/r/${m[1]}-800.webp 800w, ${src} 1280w`;
+}
+function srcsetAttr(src, sizes) {
+  const v = responsiveSrcset(src);
+  return v ? ` srcset="${v}" sizes="${sizes || "100vw"}"` : "";
+}
+function applyResponsive(img, src, sizes) {
+  const v = responsiveSrcset(src);
+  if (v) { img.srcset = v; img.sizes = sizes || "100vw"; }
+}
+window.srcsetAttr = srcsetAttr;
+window.applyResponsive = applyResponsive;
+
+/* 160px avatars for small circular displays (full-size would be 10-50x heavier) */
+const AVATAR_THUMBS = new Set(["obiri","family1","family2","family3","profile2","pro"]);
+function avatarThumb(src) {
+  const m = String(src || "").match(/^images\/opt\/([^/]+)\.webp$/);
+  return m && AVATAR_THUMBS.has(m[1]) ? `images/opt/thumb/${m[1]}.webp` : src;
+}
+window.avatarThumb = avatarThumb;
+
+/* SW registration with user-confirmed updates (no silent swap under the reader) */
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  if (!(location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) return;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    const showUpdate = () => {
+      if (!navigator.serviceWorker.controller || !reg.waiting) return;
+      const toast = document.getElementById("toast");
+      if (toast) {
+        toast.textContent = "New version available \u2014 tap to reload.";
+        toast.classList.add("show", "reloading");
+        toast.onclick = () => { reg.waiting.postMessage({ type: "SKIP_WAITING" }); };
+        setTimeout(() => { toast.classList.remove("show"); toast.onclick = null; }, 12000);
+      }
+    };
+    if (reg.waiting) showUpdate();
+    reg.addEventListener("updatefound", () => {
+      const w = reg.installing;
+      if (w) w.addEventListener("statechange", () => { if (w.state === "installed") showUpdate(); });
+    });
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloaded || !hadController) return;
+    reloaded = true;
+    location.reload();
+  });
+}
+window.registerServiceWorker = registerServiceWorker;

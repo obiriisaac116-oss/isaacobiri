@@ -60,7 +60,7 @@ const DEFAULT_DATA = {
     "jobTitle": "Data Engineer & Linux Administrator ",
     "availability": "Open to internships, attachments & junior analyst roles",
     "photo": "images/opt/obiri.webp",
-    "linkedinUrl": "https://www.linkedin.com/in/",
+    "linkedinUrl": "",
     "studentId": "BC/ITD/24/126",
     "logo": "images/opt/TTU_logo.webp",
     "heroSlides": [
@@ -89,24 +89,7 @@ const DEFAULT_DATA = {
     "Linux",
     "Advanced web tech"
   ],
-  "calendar": [
-    {
-      "date": "Aug 15, 2025",
-      "activity": "Project submission (Presentation) \u2014 Graphics Calculator"
-    },
-    {
-      "date": "Sep 01, 2025",
-      "activity": "Mini project submission"
-    },
-    {
-      "date": "Aug 25 \u2013 Oct 8, 2025",
-      "activity": "Internship"
-    },
-    {
-      "date": "Oct 10, 2025",
-      "activity": "Submission of logbooks & attachment report"
-    }
-  ],
+  "calendar": [],
   "testimonials": [
     {
       "name": "Mrs. A. A.",
@@ -157,11 +140,6 @@ const DEFAULT_DATA = {
         "role": "Intern \u2014 Burma Camp (Ghana Armed Forces)",
         "period": "Aug 2024 \u2014 Oct 2024",
         "detail": "Assisted in frontend development, wrote documentation and also assisted with data entry."
-      },
-      {
-        "role": "Intern \u2014 Burma Camp (Ghana Armed Forces)",
-        "period": "Sep 2026 \u2014 Oct 2026",
-        "detail": ""
       }
     ],
     "seminars": [
@@ -195,67 +173,76 @@ const DEFAULT_DATA = {
   "skills": [
     {
       "name": "HTML & CSS",
-      "level": 85
+      "level": 85,
+      "context": "Responsive layouts & semantic markup"
     },
     {
       "name": "JavaScript",
-      "level": 75
+      "level": 75,
+      "context": "DOM apps, this portfolio"
     },
     {
       "name": "SQL ",
-      "level": "79"
+      "level": "79",
+      "context": "Queries, joins & schema design"
     },
     {
       "name": "R & Rstudio ",
-      "level": 72
+      "level": 72,
+      "context": "Statistics & data visualisation"
     },
     {
       "name": "Computer Hardware",
-      "level": 80
+      "level": 80,
+      "context": "Builds, upgrades & troubleshooting"
     },
     {
       "name": "Excel ",
-      "level": "80"
+      "level": "80",
+      "context": "Pivot tables, formulas & reporting"
     }
   ],
   "projects": [
     {
       "title": "Graphics Calculator",
+      "slug": "graphics-calculator",
       "image": "images/opt/shipperstowers1.webp",
       "description": "Mini project \u2014 a calculator application with plotting features, built for the semester project presentation.",
       "link": "https://obiriisaac116-oss.github.io",
       "demo": "",
       "caseStudy": {
-        "problem": "",
-        "approach": "",
-        "tech": "",
-        "learnings": ""
+        "problem": "A semester mini-project needed an interactive calculator that could also visualise functions, suitable for a live presentation.",
+        "approach": "Designed a clean keypad UI in HTML/CSS, implemented the calculation logic in JavaScript, and used Canvas to plot entered expressions so results could be shown graphically.",
+        "tech": "HTML, CSS, JavaScript, Canvas API",
+        "learnings": "DOM event handling, expression parsing basics, and presenting technical work to an audience under time pressure."
       }
     },
     {
       "title": "Prediction Model",
+      "slug": "prediction-model",
       "image": "images/opt/predict.webp",
       "description": "A data prediction project exploring basic statistical modelling and visualization.",
       "link": "",
       "demo": "",
       "caseStudy": {
-        "problem": "",
-        "approach": "",
-        "tech": "",
-        "learnings": ""
+        "problem": "Raw data alone does not show trends. The project explored how basic statistical modelling can turn a dataset into understandable predictions and charts.",
+        "approach": "Cleaned and inspected the data in R/RStudio, fitted simple statistical models, and produced visualisations to compare model output against the actual values.",
+        "tech": "R, RStudio, Statistics, Data Visualisation",
+        "learnings": "Data cleaning, model assumptions, and communicating results with charts instead of raw tables."
       }
     },
     {
       "title": "Data Visualization Dashboard",
+      "slug": "data-visualization-dashboard",
       "image": "images/opt/statistics.webp",
       "description": "Dashboard presenting regional statistics with interactive charts.",
       "link": "",
       "demo": "",
       "caseStudy": {
-        "problem": "",
-        "approach": "",
-        "tech": "",
-        "learnings": ""
+        "problem": "Regional statistics were hard to compare in plain tables, so the goal was an interactive dashboard that makes differences obvious at a glance.",
+        "approach": "Structured the dataset, built a dashboard layout with responsive HTML/CSS, and rendered interactive charts in JavaScript filterable by region/metric.",
+        "tech": "HTML, CSS, JavaScript, Data Visualisation",
+        "learnings": "Choosing the right chart for the question, responsive dashboards, and designing for quick scanning."
       }
     }
   ],
@@ -263,22 +250,22 @@ const DEFAULT_DATA = {
     {
       "name": "Mrs. Ama Arthur",
       "role": "Lecturer \u2014 TTU",
-      "phone": "+233 24 000 0000",
-      "email": "Ama@gmail.com",
+      "phone": "",
+      "email": "",
       "photo": "images/opt/family1.webp"
     },
     {
       "name": "Ms. Evelyn T.",
       "role": "Supervisor \u2014 Burma Camp",
-      "phone": "+233 24 111 1111",
-      "email": "evelyn@gmail.com",
+      "phone": "",
+      "email": "",
       "photo": "images/opt/profile2.webp"
     },
     {
       "name": "Dr. Josephina O.",
       "role": "Community Lead",
-      "phone": "+233 24 222 2222",
-      "email": "joseph@gmail.com",
+      "phone": "",
+      "email": "",
       "photo": "images/opt/pro.webp"
     }
   ],
@@ -335,21 +322,24 @@ const DEFAULT_DATA = {
   "documents": [
     {
       "title": "Admission letter (TTU)",
-      "file": "documents/letter.pdf"
+      "file": "documents/letter.pdf",
+      "public": false
     },
     {
       "title": "Student ID",
-      "file": "documents/ID.pdf"
+      "file": "documents/ID.pdf",
+      "public": false
     },
     {
       "title": "End of First Semester Results (2024)",
-      "file": "documents/results.pdf"
+      "file": "documents/results.pdf",
+      "public": false
     }
   ],
   "socials": {
     "github": "https://github.com/obiriisaac116-oss",
-    "linkedin": "https://www.linkedin.com/",
-    "x": "https://x.com/",
+    "linkedin": "",
+    "x": "",
     "githubIcon": "images/opt/github.webp",
     "linkedinIcon": "images/opt/linkedin.webp",
     "xIcon": "images/opt/twitter-x-new-logo-round-icon-png-11692480241tdbz6jparr.webp",
@@ -370,7 +360,7 @@ function deepMerge(base, override) {
 function loadSiteData() {
   let o = null;
   try { o = JSON.parse(localStorage.getItem("portfolio-content") || "null"); } catch (e) { o = null; }
-  if (o && (o.__version === CONTENT_VERSION || !o.__version)) return deepMerge(DEFAULT_DATA, o);
+  if (o) return deepMerge(DEFAULT_DATA, o); /* always merge: new defaults fill gaps after schema changes */
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 

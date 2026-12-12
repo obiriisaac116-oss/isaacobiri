@@ -4,153 +4,36 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' https://gc.zgo.at https://*.goatcounter.com; connect-src 'self' https://api.github.com https://formspree.io https://web3forms.com https://*.goatcounter.com; frame-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src 'self' data:">
   <title>CV — Isaac Obiri</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#5b43c5" />
-  <style>
-    :root {
-      --accent: #6d28d9; --accent-2: #0891b2;
-      --ink: #0f172a; --muted: #5b6577; --line: #dfe5ee;
-      --focus: 0 0 0 3px rgba(109,40,217,.35);
-    }
-    * { box-sizing: border-box; margin: 0; }
-    :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
-    body {
-      font-family: Inter, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
-      color: var(--ink); line-height: 1.55; background: #eef0f5;
-    }
-    a { color: var(--accent); }
-
-    .sheet {
-      max-width: 820px; margin: 24px auto 48px;
-      background: #fff; padding: 44px 48px;
-      box-shadow: 0 10px 40px rgba(15, 23, 42, .12);
-    }
-
-    /* header */
-    header.cv-head {
-      display: grid; grid-template-columns: auto 1fr auto; gap: 18px;
-      align-items: center; border-bottom: 3px solid var(--accent); padding-bottom: 18px;
-    }
-    .cv-photo { width: 90px; height: 90px; border-radius: 14px; object-fit: cover; border: 3px solid var(--line); }
-    .cv-title h1 { font-size: 28px; line-height: 1.1; }
-    .cv-role { color: var(--accent); font-weight: 700; margin-top: 2px; font-size: 15px; }
-    .cv-contact { text-align: right; font-size: 13px; color: var(--muted); line-height: 1.8; }
-    .cv-contact a { color: var(--muted); text-decoration: none; }
-    .cv-contact a:hover { color: var(--accent); }
-    .cv-contact a { overflow-wrap: anywhere; }
-
-    /* sections */
-    h2 {
-      font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent);
-      margin: 22px 0 8px; display: flex; align-items: center; gap: 10px;
-    }
-    h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-    p, li { font-size: 13.5px; color: #2c3546; }
-    ul { padding-left: 18px; }
-    li + li { margin-top: 3px; }
-
-    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
-    .chiprow { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 12.5px; font-weight: 600; color: #2c3546; background: #f7f9fc; }
-
-    .entry { margin-bottom: 10px; }
-    .entry .top { display: flex; justify-content: space-between; gap: 12px; }
-    .entry strong { font-size: 14px; }
-    .entry .date { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
-    .entry .where { font-size: 12.5px; color: var(--accent-2); font-weight: 600; }
-    .entry p { margin-top: 2px; }
-    .entry .proj-link { font-size: 12.5px; margin-top: 3px; }
-
-    .refs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
-    .ref-entry { margin-bottom: 10px; }
-    .ref-entry strong { font-size: 14px; display: block; }
-    .ref-entry .where { font-size: 12.5px; color: var(--accent-2); font-weight: 600; }
-    .ref-entry p { font-size: 13px; color: var(--muted); margin-top: 2px; }
-
-    .avail-badge {
-      display: inline-block; font-size: 11.5px; font-weight: 700;
-      color: #16a34a; background: #dcfce7; border-radius: 999px;
-      padding: 2px 10px; margin-top: 6px;
-    }
-    .avail-badge::before { content: "● "; font-size: 9px; vertical-align: 1px; }
-
-    /* print bar */
-    .printbar {
-      position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 20;
-    }
-    .printbar a, .printbar button {
-      font: 600 13px Inter, system-ui, sans-serif; padding: 8px 14px; border-radius: 8px;
-      border: 0; cursor: pointer; text-decoration: none;
-      background: var(--accent); color: #fff;
-    }
-    .printbar .back { background: #fff; color: var(--ink); border: 1px solid var(--line); }
-
-    /* item 7: sticky back-to-top for CV */
-    .cv-to-top {
-      display: none; position: fixed; bottom: 20px; right: 20px;
-      background: var(--accent); color: #fff; border: 0; border-radius: 10px;
-      padding: 10px 16px; font: 700 13px inherit; cursor: pointer; z-index: 10;
-      box-shadow: 0 4px 14px rgba(109,40,217,.3);
-    }
-    .cv-to-top.show { display: block; }
-
-    @media print {
-      body { background: #fff; }
-      .sheet { margin: 0; max-width: none; box-shadow: none; padding: 8mm 10mm; }
-      @page { size: A4; margin: 8mm; }
-      p, li { orphans: 3; widows: 3; }
-      .printbar { display: none; }
-      a { color: inherit; }
-      /* Keep each entry together — no mid-entry page breaks */
-      .entry, .ref-entry, h2, header.cv-head { break-inside: avoid; }
-      /* Start major sections on a fresh area if near a page break */
-      h2 { break-before: auto; }
-      /* Ensure skills/strengths cols don't orphan */
-      .cols li, .chiprow .chip { break-inside: avoid; }
-    }
-    @media (max-width: 700px) {
-      .sheet { padding: 24px 18px; margin: 0; }
-      header.cv-head { grid-template-columns: auto 1fr; }
-      .cv-contact { grid-column: 1 / -1; text-align: left; }
-      .cols, .refs-grid { grid-template-columns: 1fr; }
-      .entry .top { flex-wrap: wrap; }
-      .entry .date { white-space: normal; }
-      .printbar { position: sticky; top: 0; justify-content: flex-end; padding: 10px; background: rgba(238,240,245,.94); }
-    }
-    :root { --accent: #5b43c5; --accent-2: #0b8b83; --ink: #172337; --muted: #65738a; --line: #e3e8f0; }
-    body { background: radial-gradient(ellipse at 10% 0, rgba(91,67,197,.08), transparent 28rem), #f5f7fb; }
-    .sheet { border-radius: 18px; padding: 50px 56px; }
-    header.cv-head { border-bottom-color: var(--accent); padding-bottom: 22px; }
-    .cv-title h1 { font-size: clamp(28px, 4vw, 36px); letter-spacing: -.035em; }
-    .cv-photo { border-radius: 18px; box-shadow: 0 8px 20px rgba(23,35,55,.12); }
-    h2 { margin-top: 26px; }
-    .chip { background: #f6f7fb; }
-    .entry { margin-bottom: 13px; }
-    .printbar a, .printbar button { border-radius: 10px; box-shadow: 0 5px 14px rgba(91,67,197,.17); }
-    .printbar .back { box-shadow: none; }
-    @media (max-width: 700px) {
-      .sheet { padding: 28px 20px; border-radius: 0; }
-      .printbar { box-shadow: 0 4px 14px rgba(23,35,55,.08); }
-      header.cv-head { gap: 14px; }
-    }
-    @media print {
-      body { background: #fff; }
-      .sheet { border-radius: 0; padding: 8mm 10mm; }
-      .cv-photo { box-shadow: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="cv.css">
+<meta name="description" content="CV of Isaac Obiri — Data Engineer &amp; Linux Administrator, BTech IT, Takoradi Technical University.">
+  <link rel="canonical" href="https://obiriisaac116-oss.github.io/isaacobiri/cv.html">
+  <meta property="og:title" data-static="1" content="CV — Isaac Obiri">
+  <meta property="og:type" data-static="1" content="website">
+  <meta property="og:description" data-static="1" content="CV of Isaac Obiri — Data Engineer &amp; Linux Administrator, BTech IT, Takoradi Technical University.">
+  <meta property="og:url" data-static="1" content="https://obiriisaac116-oss.github.io/isaacobiri/cv.html">
+  <meta property="og:image" data-static="1" content="https://obiriisaac116-oss.github.io/isaacobiri/og-card.jpg">
+  <meta property="og:image:alt" data-static="1" content="Isaac Obiri portfolio">
+  <meta name="twitter:card" data-static="1" content="summary_large_image">
+  <meta name="twitter:title" data-static="1" content="CV — Isaac Obiri">
+  <meta name="twitter:description" data-static="1" content="CV of Isaac Obiri — Data Engineer &amp; Linux Administrator, BTech IT, Takoradi Technical University.">
+  <meta name="twitter:image" data-static="1" content="https://obiriisaac116-oss.github.io/isaacobiri/og-card.jpg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
   <div class="printbar">
     <a class="back" href="index.html">← Portfolio</a>
-    <button onclick="window.print()">Save as PDF / Print</button>
+    <button id="printBtn" type="button">Save as PDF / Print</button>
   </div>
 
   <div class="sheet">
     <header class="cv-head">
-      <img class="cv-photo" id="cvPhoto" src="images/opt/obiri.webp" alt="Portrait of Isaac Obiri" width="90" height="90">
+      <img class="cv-photo" id="cvPhoto" src="images/opt/obiri.webp" srcset="images/opt/r/obiri-480.webp 480w, images/opt/obiri.webp 1280w" sizes="90px" alt="Portrait of Isaac Obiri" width="90" height="90">
       <div class="cv-title">
         <h1 id="cvName"></h1>
         <div class="cv-role" id="cvRole"></div>
@@ -189,89 +72,7 @@
 
   <script src="site-data.js"></script>
   <script src="render.js"></script>
-  <script>
-    function renderPage() {
-      const d = loadSiteData();
-      window.SITE = d;
-      /* Item 6 — OG/meta tags on CV page */
-      injectMeta(d, { pageTitle: "CV — " + d.profile.name, pageUrl: d.meta.siteUrl ? d.meta.siteUrl.replace(/\/+$/, "") + "/cv.html" : "" });
-      document.title = "CV — " + d.profile.name;
-
-      document.getElementById("cvPhoto").src = d.profile.photo;
-      document.getElementById("cvName").textContent = d.profile.name;
-      document.getElementById("cvRole").textContent = d.profile.jobTitle || "";
-      document.getElementById("cvAvail").textContent = d.profile.availability || "";
-
-      document.getElementById("cvContact").innerHTML =
-        `<a href="mailto:${esc(d.profile.email)}">${esc(d.profile.email)}</a><br>` +
-        `${esc(d.profile.phone)}<br>${esc(d.profile.location)}` +
-        (d.socials.github && safeHref(d.socials.github) !== "#"
-          ? `<br><a href="${esc(safeHref(d.socials.github))}" target="_blank" rel="noopener noreferrer">GitHub</a>` : "") +
-        (d.profile.linkedinUrl && safeHref(d.profile.linkedinUrl) !== "#" && !d.profile.linkedinUrl.endsWith("/in/") && d.profile.linkedinUrl !== "https://www.linkedin.com/"
-          ? ` · <a href="${esc(safeHref(d.profile.linkedinUrl))}" target="_blank" rel="noopener noreferrer">LinkedIn</a>` : "");
-
-      document.getElementById("cvSummary").textContent = d.profile.intro;
-
-      document.getElementById("cvStrengths").innerHTML = (d.strengths || [])
-        .map(s => `<li>${esc(s)}</li>`).join("");
-
-      document.getElementById("cvSkills").innerHTML = skillChipsHTML(d);
-
-      document.getElementById("cvEdu").innerHTML = [...d.about.education].reverse().map(e => `
-        <div class="entry">
-          <div class="top"><strong>${esc(e.school)}</strong><span class="date">${esc(e.year)}</span></div>
-          <div class="where">${esc(e.level)}</div>
-        </div>`).join("");
-
-      document.getElementById("cvExp").innerHTML = d.about.experience.map(e => `
-        <div class="entry">
-          <div class="top"><strong>${esc(e.role)}</strong><span class="date">${esc(e.period)}</span></div>
-          <p>${esc(e.detail)}</p>
-        </div>`).join("");
-
-      document.getElementById("cvProjects").innerHTML = d.projects.map((p, i) => {
-        const links = [];
-        if (p.link && safeHref(p.link) !== "#") links.push(`<a href="${esc(safeHref(p.link))}" target="_blank" rel="noopener noreferrer">Code</a>`);
-        if (p.demo && safeHref(p.demo) !== "#") links.push(`<a href="${esc(safeHref(p.demo))}" target="_blank" rel="noopener noreferrer">Demo</a>`);
-        links.push(`<a href="project.html?id=${i}">Project details</a>`);
-        return `
-        <div class="entry">
-          <div class="top"><strong>${esc(p.title)}</strong></div>
-          <p>${esc(p.description)}</p>
-          ${links.length ? `<div class="proj-link">${links.join(" · ")}</div>` : ""}
-        </div>`;
-      }).join("");
-
-      document.getElementById("cvLead").innerHTML =
-        d.about.leadership.map(l => `
-          <div class="entry">
-            <div class="top"><strong>${esc(l.role)}</strong><span class="date">${esc(l.period)}</span></div>
-          </div>`).join("") +
-        (d.about.community ? `<p style="margin-top:4px">${esc(d.about.community)}</p>` : "");
-
-      document.getElementById("cvSeminars").innerHTML = d.about.seminars.map(s =>
-        `<li>${esc(s.title)} — ${esc(s.place)} (${esc(s.year)})</li>`).join("");
-
-      document.getElementById("cvRefs").innerHTML = d.references.map(r => `
-        <div class="ref-entry">
-          <strong>${esc(r.name)}</strong>
-          <div class="where">${esc(r.role)}</div>
-          <p>${esc(r.phone)}<br>${esc(r.email)}</p>
-        </div>`).join("");
-    }
-
-    renderPage();
-    syncAcrossTabs();
-
-    /* item 7: CV sticky back-to-top */
-    const cvTop = document.createElement("button");
-    cvTop.className = "cv-to-top";
-    cvTop.setAttribute("aria-label", "Back to top");
-    cvTop.textContent = "↑ Top";
-    document.body.appendChild(cvTop);
-    window.addEventListener("scroll", () => cvTop.classList.toggle("show", window.scrollY > 500), { passive: true });
-    cvTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-  </script>
+  <script src="cv.js"></script>
 </body>
 
 </html>
