@@ -1,4 +1,4 @@
-/* Shared tokens, dark mode, and cross-page fixes. Loaded last on every page. */
+/* Shared tokens and cross-page fixes. Loaded last on every page. */
 :root{
   color-scheme:light;
   --accent:#5b43c5; --accent-2:#0b8b83; --ink:#172337; --muted:#52607a;
@@ -27,40 +27,6 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Aria
 [hidden]{display:none !important}
 /* service-worker update / install toast button */
 .pwa-toast.reloading{pointer-events:auto;cursor:pointer;text-decoration:underline}
-
-@media (prefers-color-scheme: dark){
-  :root{
-    color-scheme:dark;
-    --ink:#e6ebf5; --muted:#9fb0c9; --bg:#0d1320; --card:#16202f; --border:#26344a; --band:#111b2c;
-    --shadow:0 8px 28px rgba(0,0,0,.35); --focus:0 0 0 3px rgba(167,139,250,.5);
-  }
-  body{color:var(--ink)}
-  header.site-header{background:rgba(13,19,32,.92) !important;border-bottom-color:var(--border)}
-  nav.main-nav{background:var(--card)}
-  nav.main-nav a{color:var(--ink)}
-  nav.main-nav a:hover{background:#241a4d;color:#c4b5fd}
-  .menu-toggle,.copy-btn,.to-top,.backlink,.proj-nav a{background:var(--card);color:var(--ink);border-color:var(--border)}
-  .card,.tl-item,.skill,.project,.ref,.doc,.sheet,.box,.login-box,.topbar,.side,.list-item{background:var(--card) !important;color:var(--ink);border-color:var(--border)}
-  .job-hero{background:radial-gradient(ellipse at 92% 8%, rgba(11,139,131,.18), transparent 35%),radial-gradient(ellipse at 0 100%, rgba(91,67,197,.22), transparent 40%),var(--card) !important}
-  .hero-summary,.about-card ul,.about-card p,.tl-item p,.test p,.contact-details,.sheet p,.sheet li{color:#c3cede}
-  .contact-form input,.contact-form textarea,.card input,.card textarea,.card select,input[type=text],input[type=email],input[type=password],input[type=number],textarea,select{background:#101826 !important;color:var(--ink);border-color:var(--border)}
-  .btn.ghost{background:var(--card);color:#c4b5fd;border-color:var(--border)}
-  .btn.ghost:hover{color:#ddd6fe}
-  .pill{background:#2a1e5c;color:#c4b5fd}
-  .skill .bar{background:#22314a}
-  .courses ul,.calendar th{color:var(--muted)}
-  footer.site-footer{background:rgba(22,32,47,.6);border-top-color:var(--border)}
-  .socials a{color:var(--muted)}
-  .install-banner.ib-dismiss{background:transparent}
-  a{color:#c4b5fd}
-  .brand span,.footer-note,.section-head .hint,.hero-role{color:var(--muted)}
-  .cs-box{background:#1b2440;border-color:var(--border)}
-  .media-picker .mp-preview,.media-picker .mp-controls,.drop-zone{background:#101826}
-  .savebar{background:rgba(13,19,32,.94)}
-  .doc .n{background:#2a1e5c;color:#c4b5fd}
-  .thumb{background:var(--card);color:var(--ink)}
-  .printbar .back{background:var(--card);color:var(--ink)}
-}
 
 /* ===== UI refinement (2026): hero, nav, sections, cards, forms ===== */
 /* Solid primary buttons (gradient reserved for hero/scroll/skill bars); pressed state */
@@ -133,9 +99,3 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Aria
 /* Install banner vs back-to-top collision */
 .to-top{transition:opacity .25s ease,bottom .3s ease}
 body.banner-up .to-top{bottom:185px}
-/* Dark-mode band + chips */
-@media (prefers-color-scheme: dark){
-  .section-band{background:var(--band)}
-  .strengths li{background:#1b2440}
-  .test{background:var(--card)}
-}

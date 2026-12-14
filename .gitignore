@@ -6,6 +6,16 @@ documents/
 .DS_Store
 Thumbs.db
 
+# Local dependencies and secrets
+node_modules/
+.env
+.env.*
+!.env.example
+
+# SQLite runtime files
+data/*-shm
+data/*-wal
+
 # Backup/editor stray files
 *.save
 sitemap.xml.save
